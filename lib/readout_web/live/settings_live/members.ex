@@ -1,6 +1,6 @@
 defmodule ReadoutWeb.SettingsLive.Members do
   @moduledoc """
-  Settings → Members: the team, pending invitations, roles and deactivation.
+  Settings → Members: the workspace roster, roles and pending invitations.
 
   Everyone can see the list; owners and admins act on it (as `Readout.Policy`
   allows). Changes from anyone show up live.
@@ -513,9 +513,11 @@ defmodule ReadoutWeb.SettingsLive.Members do
 
   ## Helpers
 
-  defp open_invite(socket) do
+  defp open_invite(%{assigns: %{can_invite: true}} = socket) do
     assign(socket, :invite_form, to_form(Accounts.change_invitation()))
   end
+
+  defp open_invite(socket), do: unauthorized(socket)
 
   defp link_info(invitation, token) do
     %{

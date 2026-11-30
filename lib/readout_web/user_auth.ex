@@ -295,10 +295,14 @@ defmodule ReadoutWeb.UserAuth do
 
   # Gate a LiveView on a workspace-level policy action, e.g.
   # `on_mount {ReadoutWeb.UserAuth, {:can, :view_audit_log}}`.
-  def on_mount({:can, action}, _params, session, socket) do
+  def on_mount({:can, action}, params, session, socket) do
+    on_mount({:can, action, :workspace}, params, session, socket)
+  end
+
+  def on_mount({:can, action, resource}, _params, session, socket) do
     socket = mount_current_scope(socket, session)
 
-    if allowed_on_mount?(socket.assigns.current_scope, action) do
+    if allowed_on_mount?(socket.assigns.current_scope, action, resource) do
       {:cont, socket}
     else
       socket =
@@ -310,12 +314,12 @@ defmodule ReadoutWeb.UserAuth do
     end
   end
 
-  defp allowed_on_mount?(scope, :view_audit_log) do
+  defp allowed_on_mount?(scope, :view_audit_log, :workspace) do
     Policy.can?(scope, :view_all_audit_log, :system) or
       Policy.can?(scope, :view_audit_log, :workspace)
   end
 
-  defp allowed_on_mount?(scope, action), do: Policy.can?(scope, action, :workspace)
+  defp allowed_on_mount?(scope, action, resource), do: Policy.can?(scope, action, resource)
 
   # "Last active" in the members table: recorded on connected mounts, throttled.
   defp track_activity(socket) do
@@ -345,7 +349,7 @@ defmodule ReadoutWeb.UserAuth do
 
   defp path_for(%Scope{workspace: nil} = scope) do
     if Policy.can?(scope, :manage_workspaces, :system),
-      do: "/settings/workspace/system",
+      do: ~p"/settings/workspace/system",
       else: ~p"/workspaces/unassigned"
   end
 
@@ -366,9 +370,9 @@ defmodule ReadoutWeb.UserAuth do
     end
   end
 
-  @doc "Plug for internal tools: owners and admins only."
-  def require_workspace_admin(conn, _opts) do
-    if Readout.Policy.can?(conn.assigns.current_scope, :manage_members, :workspace) do
+  @doc "Guards the dashboard, which has information about the entire instance."
+  def require_system_dashboard(conn, _opts) do
+    if Policy.can?(conn.assigns.current_scope, :view_system_dashboard, :system) do
       conn
     else
       conn |> send_resp(404, "Not found") |> halt()

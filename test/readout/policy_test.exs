@@ -97,10 +97,21 @@ defmodule Readout.PolicyTest do
   end
 
   describe "system and membership actions" do
-    for role <- @roles, action <- [:manage_workspaces, :manage_users, :view_all_audit_log] do
+    for role <- @roles,
+        action <- [:manage_workspaces, :manage_users, :view_all_audit_log, :view_system_dashboard] do
       test "#{role} system authorization for #{action}" do
         assert Policy.can?(scope(unquote(role)), unquote(action), :system) ==
                  (unquote(role) == :owner)
+      end
+    end
+
+    for role <- @roles do
+      test "#{role} can accept invitations to their account" do
+        scope = scope(unquote(role), email: "account@example.com")
+        invite = %Invitation{email: "Account@example.com"}
+        assert Policy.can?(scope, :accept_invitation, invite)
+        assert Policy.can?(%{scope | workspace: nil, role: nil}, :accept_invitation, invite)
+        refute Policy.can?(scope, :accept_invitation, %{invite | email: "other@example.com"})
       end
     end
 

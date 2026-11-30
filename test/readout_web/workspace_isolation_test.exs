@@ -20,6 +20,8 @@ defmodule ReadoutWeb.WorkspaceIsolationTest do
     Workspace
   }
 
+  alias Readout.Documents.Version
+  alias Readout.Storage
   alias ReadoutWeb.{CommandPalette, Presence}
 
   setup do
@@ -103,9 +105,13 @@ defmodule ReadoutWeb.WorkspaceIsolationTest do
     assert Analytics.workspace_overview(admin_b).totals.visits == 1
     assert_raise ArgumentError, "unauthorized", fn -> Analytics.export_visits(admin_a, doc_b) end
 
-    conn = log_in_user(conn, admin_a.user)
     version = doc_b.current_version
-    assert response(get(conn, ~p"/documents/#{doc_b.id}/v/#{version.id}/pages/1/720"), 404)
+    :ok = Storage.put_file(Version.page_key(version, 1, 480), file_path("sample.pdf"))
+    page = ~p"/documents/#{doc_b.id}/v/#{version.id}/pages/1/480"
+
+    assert response(get(log_in_user(build_conn(), admin_b.user), page), 200)
+    conn = log_in_user(conn, admin_a.user)
+    assert response(get(conn, page), 404)
     assert response(get(conn, ~p"/documents/#{doc_b.id}/v/#{version.id}/download/original"), 404)
     assert response(get(conn, ~p"/documents/#{doc_b.id}/analytics/export/visits"), 404)
 

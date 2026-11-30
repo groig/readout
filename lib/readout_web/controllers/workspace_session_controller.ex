@@ -24,6 +24,12 @@ defmodule ReadoutWeb.WorkspaceSessionController do
 
   defp destination(_conn, _scope, %{"open" => "documents"}), do: ~p"/documents"
 
+  defp destination(_conn, scope, %{"open" => "invite"}) do
+    if Policy.can?(scope, :invite, :workspace),
+      do: ~p"/settings/members?invite=1",
+      else: ~p"/documents"
+  end
+
   defp destination(conn, scope, _params) do
     path =
       case get_req_header(conn, "referer") do
@@ -44,7 +50,11 @@ defmodule ReadoutWeb.WorkspaceSessionController do
         path
 
       "/settings/audit" ->
-        if Policy.can?(scope, :view_audit_log, :workspace), do: path, else: ~p"/documents"
+        if Policy.can?(scope, :view_all_audit_log, :system) or
+             Policy.can?(scope, :view_audit_log, :workspace), do: path, else: ~p"/documents"
+
+      path when path in ["/settings/workspace/system", "/settings/workspace/system/users"] ->
+        if Policy.can?(scope, :manage_workspaces, :system), do: path, else: ~p"/documents"
 
       "/settings/workspace" ->
         if Policy.can?(scope, :manage_workspace, :workspace), do: path, else: ~p"/documents"

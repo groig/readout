@@ -324,7 +324,7 @@ defmodule ReadoutWeb.ViewerLive do
   def mount(%{"slug" => slug}, session, socket) do
     socket =
       socket
-      |> assign(:workspace, %Readout.Workspace.Settings{})
+      |> assign(:workspace, %Readout.Workspace.Settings{name: gettext("Readout")})
       |> assign(:page_title, gettext("Shared document"))
       |> assign(gate_error: nil, grant_token: nil, visit: nil, visit_token: nil, tracker: nil)
       |> assign(document: nil, version: nil, access: nil, current_path: "/v/" <> slug)
@@ -445,7 +445,7 @@ defmodule ReadoutWeb.ViewerLive do
   defp refresh_link(%{assigns: %{link: link}} = socket) do
     case Links.fetch_public_link(link.slug) do
       {:ok, %Link{access_revision: rev} = fresh} when rev == link.access_revision ->
-        {:ok, assign(socket, :link, fresh)}
+        {:ok, assign(socket, link: fresh, workspace: fresh.workspace)}
 
       _ ->
         :revoked
@@ -460,7 +460,7 @@ defmodule ReadoutWeb.ViewerLive do
            assigns.document.id,
            assigns.version.id
          ) do
-      {:ok, _link, _document} -> {:ok, socket}
+      {:ok, fresh_link, _document} -> {:ok, assign(socket, :workspace, fresh_link.workspace)}
       {:error, _} -> {:revoked, reload(socket)}
     end
   end

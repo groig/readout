@@ -61,6 +61,7 @@ defmodule Readout.Accounts.Scope do
   def workspace_id(%__MODULE__{workspace: %Settings{id: id}}), do: id
   def workspace_id(_), do: nil
 
-  def display_role(%__MODULE__{user: %User{role: :owner}}), do: :owner
-  def display_role(scope), do: role(scope)
+  def display_role(%__MODULE__{user: user, role: role}) do
+    if Readout.Policy.system_owner?(user), do: :owner, else: role
+  end
 end

@@ -63,8 +63,16 @@ defmodule ReadoutWeb.Shell do
          %{assigns: %{current_scope: %Scope{workspace: %{id: id}} = scope}} = socket
        ) do
     case Workspace.select(scope, id) do
-      {:ok, scope} -> {:halt, Phoenix.Component.assign(socket, :current_scope, scope)}
-      {:error, :unauthorized} -> {:halt, redirect(socket, to: "/documents")}
+      {:ok, scope} ->
+        {:halt, Phoenix.Component.assign(socket, :current_scope, scope)}
+
+      {:error, :unauthorized} ->
+        path =
+          if socket.view == ReadoutWeb.SettingsLive.System,
+            do: "/settings/workspace/system",
+            else: "/documents"
+
+        {:halt, redirect(socket, to: path)}
     end
   end
 

@@ -311,6 +311,14 @@ defmodule ReadoutWeb.CommandPalette do
           icon: "hero-building-office-2",
           action: {:navigate, ~p"/settings/workspace"}
         },
+      Policy.can?(scope, :manage_workspaces, :system) &&
+        %{
+          id: "go-system",
+          group: go,
+          label: gettext("System administration"),
+          icon: "hero-squares-2x2",
+          action: {:navigate, ~p"/settings/workspace/system"}
+        },
       Policy.can?(scope, :invite, :workspace) &&
         %{
           id: "invite",

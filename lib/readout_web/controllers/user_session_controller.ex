@@ -1,7 +1,8 @@
 defmodule ReadoutWeb.UserSessionController do
   use ReadoutWeb, :controller
 
-  alias Readout.{Accounts, RateLimit}
+  alias Readout.{Accounts, Policy, RateLimit}
+  alias Readout.Accounts.{Invitation, Scope, User}
   alias ReadoutWeb.UserAuth
 
   def create(conn, %{"_action" => "setup"} = params) do
@@ -65,6 +66,53 @@ defmodule ReadoutWeb.UserSessionController do
     conn
     |> put_flash(:error, gettext("Invalid email or password"))
     |> redirect(to: ~p"/users/log-in")
+  end
+
+  def join_existing(conn, %{"token" => token} = params) do
+    with %Invitation{} = invitation <- Accounts.get_invitation_by_token(token),
+         {:ok, scope} <- authenticate_invitee(conn, invitation, params["user"]),
+         {:ok, {user, tokens}} <- Accounts.accept_existing_invitation(scope, token) do
+      UserAuth.disconnect_sessions(tokens)
+
+      conn
+      |> put_flash(:info, gettext("Welcome aboard!"))
+      |> UserAuth.log_in_user(user, %{"remember_me" => "true"})
+    else
+      {:error, :rate_limited} ->
+        conn
+        |> put_flash(
+          :error,
+          gettext("Too many attempts. Please wait a few minutes and try again.")
+        )
+        |> redirect(to: ~p"/invitations/#{token}")
+
+      _ ->
+        conn
+        |> put_flash(
+          :error,
+          gettext(
+            "The invitation couldn't be accepted. Check your sign-in details and try again."
+          )
+        )
+        |> redirect(to: ~p"/invitations/#{token}")
+    end
+  end
+
+  defp authenticate_invitee(conn, invitation, params) do
+    scope = conn.assigns.current_scope
+
+    if Policy.can?(scope, :accept_invitation, invitation) do
+      {:ok, scope}
+    else
+      with %{"password" => password} when is_binary(password) <- params,
+           :ok <- throttle(conn, invitation.email),
+           %User{} = user <- Accounts.get_user_by_email_and_password(invitation.email, password) do
+        {:ok, Scope.for_user(user)}
+      else
+        {:error, :rate_limited} = error -> error
+        _ -> {:error, :unauthorized}
+      end
+    end
   end
 
   @window :timer.minutes(15)

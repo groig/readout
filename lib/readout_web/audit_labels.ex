@@ -9,7 +9,8 @@ defmodule ReadoutWeb.AuditLabels do
   def categories do
     [
       {gettext("Invitations"), "invitation."},
-      {gettext("Members"), "user."},
+      {gettext("Users"), "user."},
+      {gettext("Memberships"), "membership."},
       {gettext("Workspace"), "workspace."},
       {gettext("Documents"), "document."},
       {gettext("Links"), "link."}
@@ -23,8 +24,14 @@ defmodule ReadoutWeb.AuditLabels do
     meta = event.metadata || %{}
 
     case event.action do
+      "workspace.created" when event.subject_type == "workspace" ->
+        gettext("%{actor} created the workspace «%{subject}»", actor: actor, subject: subject)
+
       "workspace.created" ->
         gettext("%{actor} set up the workspace", actor: actor)
+
+      "workspace.archived" ->
+        gettext("%{actor} archived the workspace «%{subject}»", actor: actor, subject: subject)
 
       "workspace.updated" ->
         gettext("%{actor} updated the workspace settings", actor: actor)
@@ -50,6 +57,24 @@ defmodule ReadoutWeb.AuditLabels do
 
       "invitation.accepted" ->
         gettext("%{actor} joined as %{role}", actor: actor, role: role(meta["role"]))
+
+      "membership.created" ->
+        gettext("%{actor} added %{subject} as %{role}",
+          actor: actor,
+          subject: subject,
+          role: role(meta["to"])
+        )
+
+      "membership.updated" ->
+        gettext("%{actor} changed %{subject} from %{from} to %{to}",
+          actor: actor,
+          subject: subject,
+          from: role(meta["from"]),
+          to: role(meta["to"])
+        )
+
+      "membership.removed" ->
+        gettext("%{actor} removed %{subject} from the workspace", actor: actor, subject: subject)
 
       "user.role_changed" ->
         gettext("%{actor} changed %{subject} from %{from} to %{to}",
@@ -127,6 +152,7 @@ defmodule ReadoutWeb.AuditLabels do
       "invitation." <> _ -> "hero-envelope"
       "user.deactivated" -> "hero-no-symbol"
       "user." <> _ -> "hero-user"
+      "membership." <> _ -> "hero-users"
       "workspace." <> _ -> "hero-building-office-2"
       "room." <> _ -> "hero-rectangle-stack"
       "link." <> _ -> "hero-link"

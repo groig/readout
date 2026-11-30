@@ -11,52 +11,53 @@
 msgid ""
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:55
+#: lib/readout_web/audit_labels.ex:69
+#: lib/readout_web/audit_labels.ex:80
 #, elixir-autogen, elixir-format
 msgid "%{actor} changed %{subject} from %{from} to %{to}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:63
+#: lib/readout_web/audit_labels.ex:88
 #, elixir-autogen, elixir-format
 msgid "%{actor} deactivated %{subject}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:36
+#: lib/readout_web/audit_labels.ex:43
 #, elixir-autogen, elixir-format
 msgid "%{actor} invited %{subject} as %{role}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:52
+#: lib/readout_web/audit_labels.ex:59
 #, elixir-autogen, elixir-format
 msgid "%{actor} joined as %{role}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:66
+#: lib/readout_web/audit_labels.ex:91
 #, elixir-autogen, elixir-format
 msgid "%{actor} reactivated %{subject}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:49
+#: lib/readout_web/audit_labels.ex:56
 #, elixir-autogen, elixir-format
 msgid "%{actor} revoked the invitation for %{subject}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:43
+#: lib/readout_web/audit_labels.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{actor} sent a new invitation link to %{subject}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:27
+#: lib/readout_web/audit_labels.ex:31
 #, elixir-autogen, elixir-format
 msgid "%{actor} set up the workspace"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:33
+#: lib/readout_web/audit_labels.ex:40
 #, elixir-autogen, elixir-format
 msgid "%{actor} transferred ownership to %{subject}"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:30
+#: lib/readout_web/audit_labels.ex:37
 #, elixir-autogen, elixir-format
 msgid "%{actor} updated the workspace settings"
 msgstr ""
@@ -145,17 +146,21 @@ msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:272
 #: lib/readout_web/live/settings_live/members.ex:116
+#: lib/readout_web/live/settings_live/system.ex:87
+#: lib/readout_web/live/settings_live/system.ex:192
 #, elixir-autogen, elixir-format
 msgid "Actions for %{name}"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:80
 #: lib/readout_web/live/settings_live/members.ex:108
+#: lib/readout_web/live/settings_live/system.ex:79
+#: lib/readout_web/live/settings_live/system.ex:184
 #, elixir-autogen, elixir-format
 msgid "Active"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:521
+#: lib/readout_web/components/layouts.ex:581
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -165,7 +170,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:51
+#: lib/readout_web/live/settings_live/audit.ex:55
 #, elixir-autogen, elixir-format
 msgid "All activity"
 msgstr ""
@@ -175,8 +180,8 @@ msgstr ""
 msgid "All roles"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:394
-#: lib/readout_web/components/layouts.ex:648
+#: lib/readout_web/components/layouts.ex:432
+#: lib/readout_web/components/layouts.ex:708
 #: lib/readout_web/live/analytics_live.ex:16
 #: lib/readout_web/live/analytics_live.ex:19
 #: lib/readout_web/live/analytics_live.ex:187
@@ -189,12 +194,12 @@ msgstr ""
 msgid "Analytics"
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:60
+#: lib/readout_web/live/settings_live/audit.ex:64
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:60
+#: lib/readout_web/live/invitation_live.ex:83
 #: lib/readout_web/live/setup_live.ex:76
 #: lib/readout_web/live/user_live/reset_password.ex:59
 #: lib/readout_web/live/user_live/settings.ex:78
@@ -202,11 +207,11 @@ msgstr ""
 msgid "At least 12 characters."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:504
+#: lib/readout_web/components/layouts.ex:556
 #: lib/readout_web/live/command_palette.ex:300
-#: lib/readout_web/live/settings_live/audit.ex:19
-#: lib/readout_web/live/settings_live/audit.ex:24
-#: lib/readout_web/live/settings_live/audit.ex:107
+#: lib/readout_web/live/settings_live/audit.ex:23
+#: lib/readout_web/live/settings_live/audit.ex:28
+#: lib/readout_web/live/settings_live/audit.ex:118
 #, elixir-autogen, elixir-format
 msgid "Audit log"
 msgstr ""
@@ -236,6 +241,9 @@ msgstr ""
 #: lib/readout_web/live/room_live/show.ex:304
 #: lib/readout_web/live/settings_live/members.ex:250
 #: lib/readout_web/live/settings_live/members.ex:310
+#: lib/readout_web/live/settings_live/system.ex:261
+#: lib/readout_web/live/settings_live/system.ex:287
+#: lib/readout_web/live/settings_live/system.ex:360
 #: lib/readout_web/live/settings_live/workspace.ex:93
 #: lib/readout_web/live/upload_component.ex:177
 #, elixir-autogen, elixir-format
@@ -257,7 +265,7 @@ msgstr ""
 msgid "Changing it signs you out everywhere else."
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:59
+#: lib/readout_web/live/invitation_live.ex:82
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
 msgstr ""
@@ -296,7 +304,7 @@ msgstr ""
 msgid "Confirm new password"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:789
+#: lib/readout_web/components/layouts.ex:849
 #, elixir-autogen, elixir-format
 msgid "Connection lost"
 msgstr ""
@@ -337,14 +345,15 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:681
-#: lib/readout_web/live/command_palette.ex:376
+#: lib/readout_web/components/layouts.ex:741
+#: lib/readout_web/live/command_palette.ex:384
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:81
 #: lib/readout_web/live/settings_live/members.ex:109
+#: lib/readout_web/live/settings_live/system.ex:185
 #, elixir-autogen, elixir-format
 msgid "Deactivated"
 msgstr ""
@@ -354,15 +363,15 @@ msgstr ""
 msgid "Development: sent emails appear in the"
 msgstr ""
 
-#: lib/readout_web/components/overlay_components.ex:440
-#: lib/readout_web/components/overlay_components.ex:507
+#: lib/readout_web/components/overlay_components.ex:439
+#: lib/readout_web/components/overlay_components.ex:506
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:14
-#: lib/readout_web/components/layouts.ex:375
-#: lib/readout_web/components/layouts.ex:646
+#: lib/readout_web/audit_labels.ex:15
+#: lib/readout_web/components/layouts.ex:412
+#: lib/readout_web/components/layouts.ex:706
 #: lib/readout_web/live/command_palette.ex:181
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:212
@@ -387,7 +396,7 @@ msgstr ""
 
 #: lib/readout_web/controllers/analytics_export_controller.ex:61
 #: lib/readout_web/controllers/analytics_export_controller.ex:105
-#: lib/readout_web/live/invitation_live.ex:46
+#: lib/readout_web/live/invitation_live.ex:69
 #: lib/readout_web/live/settings_live/members.ex:159
 #: lib/readout_web/live/settings_live/members.ex:221
 #: lib/readout_web/live/user_live/login.ex:40
@@ -399,7 +408,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:488
+#: lib/readout_web/components/layouts.ex:537
 #: lib/readout_web/live/command_palette.ex:281
 #: lib/readout_web/live/user_live/settings.ex:14
 #: lib/readout_web/live/user_live/settings.ex:122
@@ -415,11 +424,6 @@ msgstr ""
 #: lib/readout_web/live/user_live/login.ex:85
 #, elixir-autogen, elixir-format
 msgid "Email me a sign-in link"
-msgstr ""
-
-#: lib/readout_web/components/layouts.ex:528
-#, elixir-autogen, elixir-format
-msgid "Everything, including workspace settings and admins."
 msgstr ""
 
 #: lib/readout_web/live/document_live/link_components.ex:64
@@ -438,7 +442,7 @@ msgstr ""
 msgid "Expires on %{date}."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:642
+#: lib/readout_web/components/layouts.ex:702
 #, elixir-autogen, elixir-format
 msgid "Focus search"
 msgstr ""
@@ -448,14 +452,14 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:644
+#: lib/readout_web/components/layouts.ex:704
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:239
 #, elixir-autogen, elixir-format
 msgid "Go to"
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:80
+#: lib/readout_web/live/invitation_live.ex:104
 #, elixir-autogen, elixir-format
 msgid "Go to sign in"
 msgstr ""
@@ -470,8 +474,8 @@ msgstr ""
 msgid "If your email is in our system, you will receive a sign-in link shortly."
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:58
-#: lib/readout_web/controllers/user_session_controller.ex:66
+#: lib/readout_web/controllers/user_session_controller.ex:59
+#: lib/readout_web/controllers/user_session_controller.ex:67
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password"
 msgstr ""
@@ -496,12 +500,12 @@ msgstr ""
 msgid "Invitations"
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:70
+#: lib/readout_web/live/settings_live/audit.ex:74
 #, elixir-autogen, elixir-format
 msgid "Invitations, role changes and sharing activity will show up here."
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:318
+#: lib/readout_web/live/command_palette.ex:326
 #: lib/readout_web/live/settings_live/members.ex:44
 #: lib/readout_web/live/settings_live/members.ex:203
 #, elixir-autogen, elixir-format
@@ -513,12 +517,12 @@ msgstr ""
 msgid "Invited by"
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:76
+#: lib/readout_web/live/invitation_live.ex:100
 #, elixir-autogen, elixir-format
 msgid "It may have expired, been revoked or already been used. Ask whoever invited you for a new link."
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:93
+#: lib/readout_web/live/invitation_live.ex:117
 #, elixir-autogen, elixir-format
 msgid "Join"
 msgstr ""
@@ -528,7 +532,8 @@ msgstr ""
 msgid "Join %{workspace} on Readout"
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:66
+#: lib/readout_web/live/invitation_live.ex:51
+#: lib/readout_web/live/invitation_live.ex:89
 #, elixir-autogen, elixir-format
 msgid "Join the workspace"
 msgstr ""
@@ -539,7 +544,7 @@ msgstr ""
 msgid "Keep me signed in on this device"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:635
+#: lib/readout_web/components/layouts.ex:695
 #, elixir-autogen, elixir-format
 msgid "Keyboard shortcuts"
 msgstr ""
@@ -564,8 +569,8 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:680
-#: lib/readout_web/live/command_palette.ex:375
+#: lib/readout_web/components/layouts.ex:740
+#: lib/readout_web/live/command_palette.ex:383
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr ""
@@ -575,18 +580,18 @@ msgstr ""
 msgid "Links expire after %{days} days. A new link replaces the old one."
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:93
+#: lib/readout_web/live/settings_live/audit.ex:102
 #, elixir-autogen, elixir-format
 msgid "Load older entries"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:340
-#: lib/readout_web/live/command_palette.ex:370
+#: lib/readout_web/components/layouts.ex:377
+#: lib/readout_web/live/command_palette.ex:378
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:364
+#: lib/readout_web/components/layouts.ex:401
 #, elixir-autogen, elixir-format
 msgid "Main"
 msgstr ""
@@ -596,19 +601,18 @@ msgstr ""
 msgid "Make %{role}"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:530
+#: lib/readout_web/components/layouts.ex:590
 #, elixir-autogen, elixir-format
 msgid "Manages people and sees every document."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:522
+#: lib/readout_web/components/layouts.ex:582
 #, elixir-autogen, elixir-format
 msgid "Member"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:12
-#: lib/readout_web/components/layouts.ex:496
-#: lib/readout_web/components/layouts.ex:650
+#: lib/readout_web/components/layouts.ex:545
+#: lib/readout_web/components/layouts.ex:710
 #: lib/readout_web/live/command_palette.ex:290
 #: lib/readout_web/live/settings_live/members.ex:23
 #: lib/readout_web/live/settings_live/members.ex:29
@@ -624,6 +628,8 @@ msgstr ""
 #: lib/readout_web/live/room_live/show.ex:274
 #: lib/readout_web/live/settings_live/members.ex:87
 #: lib/readout_web/live/settings_live/profile.ex:45
+#: lib/readout_web/live/settings_live/system.ex:61
+#: lib/readout_web/live/settings_live/system.ex:150
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
@@ -648,6 +654,7 @@ msgid "No documents yet"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:145
+#: lib/readout_web/live/settings_live/system.ex:230
 #, elixir-autogen, elixir-format
 msgid "No one matches"
 msgstr ""
@@ -662,12 +669,12 @@ msgstr ""
 msgid "No results for “%{query}”"
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:69
+#: lib/readout_web/live/settings_live/audit.ex:73
 #, elixir-autogen, elixir-format
 msgid "Nothing here yet"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:639
+#: lib/readout_web/components/layouts.ex:699
 #: lib/readout_web/live/document_live/link_components.ex:288
 #: lib/readout_web/live/notifications_component.ex:92
 #: lib/readout_web/live/notifications_component.ex:105
@@ -683,19 +690,20 @@ msgstr ""
 msgid "Notify me about my documents"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:523
+#: lib/readout_web/components/layouts.ex:583
 #, elixir-autogen, elixir-format
 msgid "Observer"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:637
+#: lib/readout_web/components/layouts.ex:697
 #, elixir-autogen, elixir-format
 msgid "Open command palette"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:520
+#: lib/readout_web/components/layouts.ex:580
 #: lib/readout_web/live/document_live/index.ex:133
 #: lib/readout_web/live/document_live/show.ex:434
+#: lib/readout_web/live/settings_live/system.ex:167
 #, elixir-autogen, elixir-format
 msgid "Owner"
 msgstr ""
@@ -712,6 +720,7 @@ msgstr ""
 
 #: lib/readout_web/live/document_live/link_components.ex:72
 #: lib/readout_web/live/document_live/link_components.ex:234
+#: lib/readout_web/live/invitation_live.ex:46
 #: lib/readout_web/live/setup_live.ex:75
 #: lib/readout_web/live/user_live/login.ex:49
 #: lib/readout_web/live/user_live/settings.ex:51
@@ -720,7 +729,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:95
+#: lib/readout_web/controllers/user_session_controller.ex:143
 #, elixir-autogen, elixir-format
 msgid "Password updated."
 msgstr ""
@@ -745,8 +754,8 @@ msgstr ""
 msgid "Preferences saved."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:319
-#: lib/readout_web/components/layouts.ex:485
+#: lib/readout_web/components/layouts.ex:349
+#: lib/readout_web/components/layouts.ex:529
 #: lib/readout_web/live/command_palette.ex:272
 #: lib/readout_web/live/settings_live/profile.ex:13
 #: lib/readout_web/live/settings_live/profile.ex:21
@@ -760,7 +769,7 @@ msgstr ""
 msgid "Profile saved."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:535
+#: lib/readout_web/components/layouts.ex:595
 #, elixir-autogen, elixir-format
 msgid "Read-only access to documents and analytics."
 msgstr ""
@@ -770,8 +779,8 @@ msgstr ""
 msgid "Readout is already set up. Please sign in."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:798
-#: lib/readout_web/components/layouts.ex:813
+#: lib/readout_web/components/layouts.ex:858
+#: lib/readout_web/components/layouts.ex:873
 #, elixir-autogen, elixir-format
 msgid "Reconnecting…"
 msgstr ""
@@ -789,12 +798,14 @@ msgstr ""
 #: lib/readout_web/live/settings_live/members.ex:101
 #: lib/readout_web/live/settings_live/members.ex:162
 #: lib/readout_web/live/settings_live/members.ex:228
+#: lib/readout_web/live/settings_live/system.ex:342
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr ""
 
 #: lib/readout_web/live/document_live/link_components.ex:331
 #: lib/readout_web/live/room_live/show.ex:289
+#: lib/readout_web/live/settings_live/system.ex:268
 #: lib/readout_web/live/settings_live/workspace.ex:40
 #, elixir-autogen, elixir-format
 msgid "Save"
@@ -815,13 +826,14 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:351
+#: lib/readout_web/components/layouts.ex:388
 #: lib/readout_web/live/tour.ex:89
 #, elixir-autogen, elixir-format
 msgid "Search and commands"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:59
+#: lib/readout_web/live/settings_live/system.ex:142
 #, elixir-autogen, elixir-format
 msgid "Search by name or email"
 msgstr ""
@@ -831,12 +843,12 @@ msgstr ""
 msgid "Search or jump to…"
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:41
+#: lib/readout_web/live/settings_live/audit.ex:45
 #, elixir-autogen, elixir-format
 msgid "Search people"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:354
+#: lib/readout_web/components/layouts.ex:391
 #, elixir-autogen, elixir-format
 msgid "Search…"
 msgstr ""
@@ -851,10 +863,10 @@ msgstr ""
 msgid "Set up Readout"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:403
-#: lib/readout_web/components/layouts.ex:482
-#: lib/readout_web/components/layouts.ex:649
-#: lib/readout_web/live/settings_live/audit.ex:18
+#: lib/readout_web/components/layouts.ex:441
+#: lib/readout_web/components/layouts.ex:521
+#: lib/readout_web/components/layouts.ex:709
+#: lib/readout_web/live/settings_live/audit.ex:21
 #: lib/readout_web/live/settings_live/members.ex:22
 #: lib/readout_web/live/settings_live/profile.ex:12
 #: lib/readout_web/live/settings_live/workspace.ex:16
@@ -907,34 +919,38 @@ msgstr ""
 msgid "Sign in with your password instead"
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:100
+#: lib/readout_web/controllers/user_session_controller.ex:148
 #, elixir-autogen, elixir-format
 msgid "Signed out."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:21
+#: lib/readout_web/audit_labels.ex:22
 #, elixir-autogen, elixir-format
 msgid "Someone"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:804
+#: lib/readout_web/components/layouts.ex:864
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr ""
 
 #: lib/readout_web/live/document_live/show.ex:340
 #: lib/readout_web/live/settings_live/members.ex:107
+#: lib/readout_web/live/settings_live/system.ex:72
+#: lib/readout_web/live/settings_live/system.ex:183
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
+#: lib/readout_web/components/layouts.ex:572
+#: lib/readout_web/live/settings_live/audit.ex:88
 #: lib/readout_web/live/settings_live/profile.ex:105
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:679
-#: lib/readout_web/live/command_palette.ex:377
+#: lib/readout_web/components/layouts.ex:739
+#: lib/readout_web/live/command_palette.ex:385
 #, elixir-autogen, elixir-format
 msgid "System theme"
 msgstr ""
@@ -944,13 +960,13 @@ msgstr ""
 msgid "That email change link is invalid or has expired."
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:31
+#: lib/readout_web/controllers/user_session_controller.ex:32
 #: lib/readout_web/live/user_live/confirmation.ex:73
 #, elixir-autogen, elixir-format
 msgid "That sign-in link is invalid or has expired."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:670
+#: lib/readout_web/components/layouts.ex:730
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:241
 #: lib/readout_web/live/settings_live/profile.ex:103
@@ -973,7 +989,7 @@ msgstr ""
 msgid "They'll get a link to join. It expires in %{days} days."
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:74
+#: lib/readout_web/live/invitation_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "This invitation can't be used"
 msgstr ""
@@ -984,8 +1000,8 @@ msgid "Time zone"
 msgstr ""
 
 #: lib/readout_web/components/layouts.ex:81
-#: lib/readout_web/components/layouts.ex:641
-#: lib/readout_web/live/command_palette.ex:345
+#: lib/readout_web/components/layouts.ex:701
+#: lib/readout_web/live/command_palette.ex:353
 #, elixir-autogen, elixir-format
 msgid "Toggle sidebar"
 msgstr ""
@@ -1016,7 +1032,7 @@ msgstr ""
 msgid "Try another search or clear the filters."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:533
+#: lib/readout_web/components/layouts.ex:593
 #, elixir-autogen, elixir-format
 msgid "Uploads documents, shares links, sees their analytics."
 msgstr ""
@@ -1026,7 +1042,8 @@ msgstr ""
 msgid "We'll send a confirmation link to the new address."
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:12
+#: lib/readout_web/controllers/user_session_controller.ex:13
+#: lib/readout_web/controllers/user_session_controller.ex:78
 #, elixir-autogen, elixir-format
 msgid "Welcome aboard!"
 msgstr ""
@@ -1036,12 +1053,12 @@ msgstr ""
 msgid "Welcome back to Readout."
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:16
+#: lib/readout_web/controllers/user_session_controller.ex:17
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:8
+#: lib/readout_web/controllers/user_session_controller.ex:9
 #, elixir-autogen, elixir-format
 msgid "Welcome to Readout. Your workspace is ready."
 msgstr ""
@@ -1051,7 +1068,7 @@ msgstr ""
 msgid "When someone opens a document you own, and when they finish reading."
 msgstr ""
 
-#: lib/readout_web/live/settings_live/audit.ex:26
+#: lib/readout_web/live/settings_live/audit.ex:30
 #, elixir-autogen, elixir-format
 msgid "Who did what, and when. Entries are kept even if people leave."
 msgstr ""
@@ -1066,33 +1083,37 @@ msgstr ""
 msgid "Work email"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:13
-#: lib/readout_web/components/layouts.ex:512
+#: lib/readout_web/audit_labels.ex:14
+#: lib/readout_web/components/layouts.ex:564
 #: lib/readout_web/document_labels.ex:55
 #: lib/readout_web/live/room_live/show.ex:282
+#: lib/readout_web/live/settings_live/system.ex:334
 #: lib/readout_web/live/settings_live/workspace.ex:17
 #: lib/readout_web/live/settings_live/workspace.ex:115
 #, elixir-autogen, elixir-format
 msgid "Workspace"
 msgstr ""
 
+#: lib/readout_web/live/settings_live/system.ex:251
 #: lib/readout_web/live/settings_live/workspace.ex:37
 #, elixir-autogen, elixir-format
 msgid "Workspace name"
 msgstr ""
 
+#: lib/readout_web/live/settings_live/system.ex:439
 #: lib/readout_web/live/settings_live/workspace.ex:139
 #, elixir-autogen, elixir-format
 msgid "Workspace saved."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:326
+#: lib/readout_web/components/layouts.ex:356
 #: lib/readout_web/live/command_palette.ex:309
 #, elixir-autogen, elixir-format
 msgid "Workspace settings"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:94
+#: lib/readout_web/live/settings_live/system.ex:157
 #, elixir-autogen, elixir-format
 msgid "You"
 msgstr ""
@@ -1111,19 +1132,20 @@ msgstr ""
 #: lib/readout_web/live/room_live/show.ex:452
 #: lib/readout_web/live/room_live/show.ex:465
 #: lib/readout_web/live/room_live/show.ex:533
-#: lib/readout_web/live/settings_live/members.ex:554
+#: lib/readout_web/live/settings_live/members.ex:556
+#: lib/readout_web/live/settings_live/system.ex:634
 #: lib/readout_web/live/settings_live/workspace.ex:145
 #, elixir-autogen, elixir-format
 msgid "You can't do that."
 msgstr ""
 
-#: lib/readout_web/user_auth.ex:306
+#: lib/readout_web/user_auth.ex:310
 #, elixir-autogen, elixir-format
 msgid "You don't have access to that page."
 msgstr ""
 
 #: lib/readout_web/user_auth.ex:252
-#: lib/readout_web/user_auth.ex:362
+#: lib/readout_web/user_auth.ex:366
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr ""
@@ -1133,13 +1155,13 @@ msgstr ""
 msgid "You've been invited as %{role}."
 msgstr ""
 
-#: lib/readout_web/live/invitation_live.ex:51
+#: lib/readout_web/live/invitation_live.ex:74
 #: lib/readout_web/live/setup_live.ex:59
 #, elixir-autogen, elixir-format
 msgid "Your name"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:387
+#: lib/readout_web/live/command_palette.ex:395
 #, elixir-autogen, elixir-format
 msgid "appearance mode switch"
 msgstr ""
@@ -1154,7 +1176,7 @@ msgstr ""
 msgid "local mailbox"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:319
+#: lib/readout_web/live/command_palette.ex:327
 #, elixir-autogen, elixir-format
 msgid "member user add team"
 msgstr ""
@@ -1200,17 +1222,17 @@ msgstr ""
 msgid "settings preferences language time zone"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:371
+#: lib/readout_web/live/command_palette.ex:379
 #, elixir-autogen, elixir-format
 msgid "sign out"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:22
+#: lib/readout_web/audit_labels.ex:23
 #, elixir-autogen, elixir-format
 msgid "someone"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:619
+#: lib/readout_web/components/layouts.ex:679
 #, elixir-autogen, elixir-format
 msgid "then"
 msgstr ""
@@ -1220,12 +1242,12 @@ msgstr ""
 msgid "yesterday"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:69
+#: lib/readout_web/audit_labels.ex:94
 #, elixir-autogen, elixir-format
 msgid "%{actor} deleted «%{subject}»"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:82
+#: lib/readout_web/audit_labels.ex:107
 #, elixir-autogen, elixir-format
 msgid "%{actor} downloaded «%{subject}»"
 msgstr ""
@@ -1366,7 +1388,7 @@ msgstr ""
 msgid "Its files and links stop working right away. Reading history is kept."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:15
+#: lib/readout_web/audit_labels.ex:16
 #: lib/readout_web/live/document_live/analytics.ex:35
 #: lib/readout_web/live/document_live/index.ex:131
 #: lib/readout_web/live/document_live/show.ex:199
@@ -1486,6 +1508,7 @@ msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:286
 #: lib/readout_web/live/document_live/show.ex:91
+#: lib/readout_web/live/settings_live/system.ex:112
 #, elixir-autogen, elixir-format
 msgid "Rename"
 msgstr ""
@@ -1606,7 +1629,7 @@ msgstr ""
 msgid "Upload"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:638
+#: lib/readout_web/components/layouts.ex:698
 #: lib/readout_web/help.ex:25
 #: lib/readout_web/live/document_live/index.ex:102
 #: lib/readout_web/live/tour.ex:52
@@ -1614,7 +1637,7 @@ msgstr ""
 msgid "Upload a document"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:327
+#: lib/readout_web/live/command_palette.ex:335
 #, elixir-autogen, elixir-format
 msgid "Upload document"
 msgstr ""
@@ -1683,7 +1706,7 @@ msgstr ""
 msgid "You can't upload documents."
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:328
+#: lib/readout_web/live/command_palette.ex:336
 #, elixir-autogen, elixir-format
 msgid "new file pdf word powerpoint add"
 msgstr ""
@@ -1694,22 +1717,22 @@ msgstr ""
 msgid "“%{title}” was deleted."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:99
+#: lib/readout_web/audit_labels.ex:124
 #, elixir-autogen, elixir-format
 msgid "%{actor} changed the «%{subject}» link for «%{document}»"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:92
+#: lib/readout_web/audit_labels.ex:117
 #, elixir-autogen, elixir-format
 msgid "%{actor} created the «%{subject}» link for «%{document}»"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:106
+#: lib/readout_web/audit_labels.ex:131
 #, elixir-autogen, elixir-format
 msgid "%{actor} disabled the «%{subject}» link for «%{document}»"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:113
+#: lib/readout_web/audit_labels.ex:138
 #, elixir-autogen, elixir-format
 msgid "%{actor} enabled the «%{subject}» link for «%{document}»"
 msgstr ""
@@ -1729,7 +1752,7 @@ msgstr ""
 msgid "%{name} invited you to join %{workspace} on Readout as %{role}."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:76
+#: lib/readout_web/audit_labels.ex:101
 #, elixir-autogen, elixir-format
 msgid "%{viewer} downloaded «%{subject}» via the «%{link}» link"
 msgstr ""
@@ -1774,7 +1797,7 @@ msgstr ""
 msgid "Always refused."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:77
+#: lib/readout_web/audit_labels.ex:102
 #: lib/readout_web/notification_labels.ex:64
 #, elixir-autogen, elixir-format
 msgid "An anonymous viewer"
@@ -2140,7 +2163,8 @@ msgstr ""
 msgid "This link isn't available"
 msgstr ""
 
-#: lib/readout_web/controllers/user_session_controller.ex:50
+#: lib/readout_web/controllers/user_session_controller.ex:51
+#: lib/readout_web/controllers/user_session_controller.ex:85
 #: lib/readout_web/live/setup_live.ex:159
 #: lib/readout_web/live/viewer_live.ex:872
 #, elixir-autogen, elixir-format
@@ -2634,12 +2658,12 @@ msgstr ""
 msgid "You'll be notified in Readout when someone reads this document."
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:86
+#: lib/readout_web/audit_labels.ex:111
 #, elixir-autogen, elixir-format
 msgid "%{actor} created the room «%{subject}»"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:89
+#: lib/readout_web/audit_labels.ex:114
 #, elixir-autogen, elixir-format
 msgid "%{actor} deleted the room «%{subject}»"
 msgstr ""
@@ -2767,8 +2791,8 @@ msgstr ""
 msgid "Remove from room"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:384
-#: lib/readout_web/components/layouts.ex:647
+#: lib/readout_web/components/layouts.ex:421
+#: lib/readout_web/components/layouts.ex:707
 #: lib/readout_web/live/command_palette.ex:255
 #: lib/readout_web/live/room_live/index.ex:13
 #: lib/readout_web/live/room_live/index.ex:28
@@ -2945,7 +2969,7 @@ msgstr ""
 msgid "Up to %{n} people"
 msgstr ""
 
-#: lib/readout_web/audit_labels.ex:72
+#: lib/readout_web/audit_labels.ex:97
 #, elixir-autogen, elixir-format
 msgid "%{actor} exported the analytics of «%{subject}»"
 msgstr ""
@@ -3083,7 +3107,7 @@ msgstr ""
 msgid "%{current} of %{total}"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:564
+#: lib/readout_web/components/layouts.ex:624
 #, elixir-autogen, elixir-format
 msgid "A one-minute walk through the essentials."
 msgstr ""
@@ -3149,14 +3173,14 @@ msgid "Go to Settings, then Members, and press Invite people."
 msgstr ""
 
 #: lib/readout_web/components/layouts.ex:111
-#: lib/readout_web/components/layouts.ex:550
+#: lib/readout_web/components/layouts.ex:610
 #, elixir-autogen, elixir-format
 msgid "Help"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:329
-#: lib/readout_web/components/layouts.ex:640
-#: lib/readout_web/live/command_palette.ex:353
+#: lib/readout_web/components/layouts.ex:366
+#: lib/readout_web/components/layouts.ex:700
+#: lib/readout_web/live/command_palette.ex:361
 #, elixir-autogen, elixir-format
 msgid "Help and shortcuts"
 msgstr ""
@@ -3166,7 +3190,7 @@ msgstr ""
 msgid "Help is always here"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:574
+#: lib/readout_web/components/layouts.ex:634
 #, elixir-autogen, elixir-format
 msgid "How to"
 msgstr ""
@@ -3281,9 +3305,9 @@ msgstr ""
 msgid "Skip tour"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:332
-#: lib/readout_web/components/layouts.ex:562
-#: lib/readout_web/live/command_palette.ex:362
+#: lib/readout_web/components/layouts.ex:369
+#: lib/readout_web/components/layouts.ex:622
+#: lib/readout_web/live/command_palette.ex:370
 #, elixir-autogen, elixir-format
 msgid "Take the tour again"
 msgstr ""
@@ -3298,7 +3322,7 @@ msgstr ""
 msgid "The bell tells you when someone opens your link or finishes reading, and when a new version is ready."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:589
+#: lib/readout_web/components/layouts.ex:649
 #, elixir-autogen, elixir-format
 msgid "This page"
 msgstr ""
@@ -3323,12 +3347,12 @@ msgstr ""
 msgid "help"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:354
+#: lib/readout_web/live/command_palette.ex:362
 #, elixir-autogen, elixir-format
 msgid "how to guide keyboard shortcuts support"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:363
+#: lib/readout_web/live/command_palette.ex:371
 #, elixir-autogen, elixir-format
 msgid "walkthrough introduction help getting started"
 msgstr ""
@@ -3345,6 +3369,7 @@ msgstr ""
 
 #: lib/readout_web/live/no_workspace_live.ex:10
 #: lib/readout_web/live/no_workspace_live.ex:19
+#: lib/readout_web/live/settings_live/system.ex:179
 #, elixir-autogen, elixir-format
 msgid "No workspace"
 msgstr ""
@@ -3366,6 +3391,7 @@ msgid "Sign out"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/members.ex:499
+#: lib/readout_web/live/settings_live/system.ex:632
 #, elixir-autogen, elixir-format
 msgid "This person needs at least one workspace membership."
 msgstr ""
@@ -3380,19 +3406,222 @@ msgstr ""
 msgid "Not found"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:292
+#: lib/readout_web/components/layouts.ex:322
+#: lib/readout_web/live/viewer_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "Readout"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:287
-#: lib/readout_web/components/layouts.ex:651
-#: lib/readout_web/live/command_palette.ex:337
+#: lib/readout_web/components/layouts.ex:317
+#: lib/readout_web/components/layouts.ex:711
+#: lib/readout_web/live/command_palette.ex:345
 #, elixir-autogen, elixir-format
 msgid "Switch workspace…"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:300
+#: lib/readout_web/components/layouts.ex:330
+#: lib/readout_web/live/settings_live/system.ex:29
+#: lib/readout_web/live/settings_live/system.ex:48
+#: lib/readout_web/live/settings_live/system.ex:164
+#: lib/readout_web/live/settings_live/system.ex:606
 #, elixir-autogen, elixir-format
 msgid "Workspaces"
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:62
+#, elixir-autogen, elixir-format
+msgid "%{actor} added %{subject} as %{role}"
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:34
+#, elixir-autogen, elixir-format
+msgid "%{actor} archived the workspace «%{subject}»"
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:28
+#, elixir-autogen, elixir-format
+msgid "%{actor} created the workspace «%{subject}»"
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:77
+#, elixir-autogen, elixir-format
+msgid "%{actor} removed %{subject} from the workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:615
+#, elixir-autogen, elixir-format
+msgid "%{name} will be able to manage all workspaces and users."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:627
+#, elixir-autogen, elixir-format
+msgid "%{name} will be signed out and lose access to all workspaces."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:621
+#, elixir-autogen, elixir-format
+msgid "%{name} will keep access through their workspace memberships."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:121
+#: lib/readout_web/live/settings_live/system.ex:289
+#, elixir-autogen, elixir-format
+msgid "Archive workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:276
+#, elixir-autogen, elixir-format
+msgid "Archive workspace?"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:75
+#: lib/readout_web/live/settings_live/system.ex:315
+#, elixir-autogen, elixir-format
+msgid "Archived"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:281
+#, elixir-autogen, elixir-format
+msgid "Archiving %{name} closes access to its documents, rooms and share links. Its data stays in Readout."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:335
+#, elixir-autogen, elixir-format
+msgid "Choose a workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:268
+#, elixir-autogen, elixir-format
+msgid "Create workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:77
+#, elixir-autogen, elixir-format
+msgid "Current workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:217
+#: lib/readout_web/live/settings_live/system.ex:611
+#, elixir-autogen, elixir-format
+msgid "Deactivate"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:105
+#, elixir-autogen, elixir-format
+msgid "Invite to workspace"
+msgstr ""
+
+#: lib/readout_web/live/invitation_live.ex:40
+#, elixir-autogen, elixir-format
+msgid "Join with your existing account, %{email}."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:207
+#: lib/readout_web/live/settings_live/system.ex:609
+#, elixir-autogen, elixir-format
+msgid "Make owner"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:197
+#: lib/readout_web/live/settings_live/system.ex:297
+#, elixir-autogen, elixir-format
+msgid "Manage memberships"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:588
+#, elixir-autogen, elixir-format
+msgid "Manages all workspaces and users."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:571
+#, elixir-autogen, elixir-format
+msgid "Membership updated."
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:13
+#, elixir-autogen, elixir-format
+msgid "Memberships"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:56
+#: lib/readout_web/live/settings_live/system.ex:239
+#, elixir-autogen, elixir-format
+msgid "New workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:304
+#, elixir-autogen, elixir-format
+msgid "No memberships"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:97
+#, elixir-autogen, elixir-format
+msgid "Open workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:225
+#, elixir-autogen, elixir-format
+msgid "Reactivate"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:318
+#, elixir-autogen, elixir-format
+msgid "Remove from %{workspace}"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:206
+#: lib/readout_web/live/settings_live/system.ex:610
+#, elixir-autogen, elixir-format
+msgid "Remove owner role"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:239
+#, elixir-autogen, elixir-format
+msgid "Rename workspace"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:346
+#, elixir-autogen, elixir-format
+msgid "Save membership"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:363
+#: lib/readout_web/live/command_palette.ex:318
+#: lib/readout_web/live/settings_live/system.ex:17
+#, elixir-autogen, elixir-format
+msgid "System administration"
+msgstr ""
+
+#: lib/readout_web/controllers/user_session_controller.ex:93
+#, elixir-autogen, elixir-format
+msgid "The invitation couldn't be accepted. Check your sign-in details and try again."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:256
+#, elixir-autogen, elixir-format
+msgid "Use lowercase letters, numbers and hyphens."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:541
+#: lib/readout_web/live/settings_live/system.ex:554
+#, elixir-autogen, elixir-format
+msgid "User updated."
+msgstr ""
+
+#: lib/readout_web/audit_labels.ex:12
+#: lib/readout_web/live/settings_live/system.ex:36
+#: lib/readout_web/live/settings_live/system.ex:129
+#: lib/readout_web/live/settings_live/system.ex:607
+#, elixir-autogen, elixir-format
+msgid "Users"
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:468
+#, elixir-autogen, elixir-format
+msgid "Workspace archived."
+msgstr ""
+
+#: lib/readout_web/live/settings_live/system.ex:255
+#, elixir-autogen, elixir-format
+msgid "Workspace slug"
 msgstr ""

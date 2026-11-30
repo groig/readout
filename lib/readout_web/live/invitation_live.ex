@@ -5,7 +5,7 @@ defmodule ReadoutWeb.InvitationLive do
   """
   use ReadoutWeb, :live_view
 
-  alias Readout.Accounts
+  alias Readout.{Accounts, Policy}
   alias Readout.Accounts.User
 
   @impl true
@@ -29,43 +29,67 @@ defmodule ReadoutWeb.InvitationLive do
           </p>
         </div>
 
-        <.form
-          for={@form}
-          id="invitation-form"
-          phx-change="validate"
-          phx-submit="accept"
-          action={~p"/users/log-in?_action=joined"}
-          phx-trigger-action={@trigger_submit}
-          class="space-y-4"
-        >
-          <.input
-            name="user[email]"
-            id="invitation-email"
-            type="email"
-            value={@invitation.email}
-            label={gettext("Email")}
-            readonly
-          />
-          <.input
-            field={@form[:name]}
-            label={gettext("Your name")}
-            autocomplete="name"
-            required
-            phx-mounted={JS.focus()}
-          />
-          <.input
-            field={@form[:password]}
-            type="password"
-            label={gettext("Choose a password")}
-            hint={gettext("At least 12 characters.")}
-            autocomplete="new-password"
-            required
-          />
-          <input type="hidden" name="user[remember_me]" value="true" />
-          <.button type="submit" variant="primary" size="lg" class="w-full">
-            {gettext("Join the workspace")}
-          </.button>
-        </.form>
+        <%= if @existing_invitee do %>
+          <.form
+            id="existing-invitation-form"
+            for={@existing_form}
+            action={~p"/invitations/#{@token}/accept"}
+            class="space-y-4"
+          >
+            <p class="text-sm text-fg-muted">
+              {gettext("Join with your existing account, %{email}.", email: @invitation.email)}
+            </p>
+            <.input
+              :if={!@signed_in_invitee}
+              field={@existing_form[:password]}
+              type="password"
+              label={gettext("Password")}
+              autocomplete="current-password"
+              required
+            />
+            <.button type="submit" variant="primary" size="lg" class="w-full">
+              {gettext("Join the workspace")}
+            </.button>
+          </.form>
+        <% else %>
+          <.form
+            for={@form}
+            id="invitation-form"
+            phx-change="validate"
+            phx-submit="accept"
+            action={~p"/users/log-in?_action=joined"}
+            phx-trigger-action={@trigger_submit}
+            class="space-y-4"
+          >
+            <.input
+              name="user[email]"
+              id="invitation-email"
+              type="email"
+              value={@invitation.email}
+              label={gettext("Email")}
+              readonly
+            />
+            <.input
+              field={@form[:name]}
+              label={gettext("Your name")}
+              autocomplete="name"
+              required
+              phx-mounted={JS.focus()}
+            />
+            <.input
+              field={@form[:password]}
+              type="password"
+              label={gettext("Choose a password")}
+              hint={gettext("At least 12 characters.")}
+              autocomplete="new-password"
+              required
+            />
+            <input type="hidden" name="user[remember_me]" value="true" />
+            <.button type="submit" variant="primary" size="lg" class="w-full">
+              {gettext("Join the workspace")}
+            </.button>
+          </.form>
+        <% end %>
       <% else %>
         <div id="invitation-invalid" class="text-center">
           <div class="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border border-border bg-inset text-fg-subtle">
@@ -93,6 +117,12 @@ defmodule ReadoutWeb.InvitationLive do
       |> assign(:page_title, gettext("Join"))
       |> assign(:token, token)
       |> assign(:invitation, invitation)
+      |> assign(:existing_invitee, invitation && Accounts.existing_invitee?(invitation))
+      |> assign(
+        :signed_in_invitee,
+        Policy.can?(socket.assigns.current_scope, :accept_invitation, invitation)
+      )
+      |> assign(:existing_form, to_form(%{}, as: :user))
       |> assign(:workspace, invitation && invitation.workspace)
       |> assign(:trigger_submit, false)
 
@@ -105,7 +135,11 @@ defmodule ReadoutWeb.InvitationLive do
   end
 
   @impl true
-  def handle_event("validate", %{"user" => params}, socket) do
+  def handle_event(
+        "validate",
+        %{"user" => params},
+        %{assigns: %{invitation: %{}, existing_invitee: false}} = socket
+      ) do
     changeset =
       socket.assigns.invitation
       |> Accounts.change_acceptance(Map.put(params, "email", socket.assigns.invitation.email))
@@ -114,7 +148,11 @@ defmodule ReadoutWeb.InvitationLive do
     {:noreply, assign(socket, :form, to_form(changeset, as: "user"))}
   end
 
-  def handle_event("accept", %{"user" => params}, socket) do
+  def handle_event(
+        "accept",
+        %{"user" => params},
+        %{assigns: %{invitation: %{}, existing_invitee: false}} = socket
+      ) do
     case Accounts.accept_invitation(socket.assigns.token, params) do
       {:ok, _user} ->
         params = Map.put(params, "email", socket.assigns.invitation.email)
@@ -131,4 +169,6 @@ defmodule ReadoutWeb.InvitationLive do
         {:noreply, assign(socket, :invitation, nil)}
     end
   end
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 end

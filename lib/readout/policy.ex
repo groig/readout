@@ -18,11 +18,24 @@ defmodule Readout.Policy do
     if can?(scope, action, resource), do: :ok, else: {:error, :unauthorized}
   end
 
+  @doc "Whether an account holds the global owner role."
+  def system_owner?(%User{role: :owner}), do: true
+  def system_owner?(_user), do: false
+
   @membership_roles [:admin, :member, :observer]
 
   defp allowed?(%Scope{user: %User{role: :owner}}, action, :system)
-       when action in [:manage_workspaces, :manage_users, :view_all_audit_log],
+       when action in [
+              :manage_workspaces,
+              :manage_users,
+              :view_all_audit_log,
+              :view_system_dashboard
+            ],
        do: true
+
+  defp allowed?(%Scope{user: %User{email: email}}, :accept_invitation, %Invitation{email: invited})
+       when is_binary(email) and is_binary(invited),
+       do: String.downcase(email) == String.downcase(invited)
 
   defp allowed?(%Scope{user: %User{id: id}}, action, %User{id: id})
        when action in [:change_role, :deactivate, :reactivate],

@@ -9,7 +9,7 @@ defmodule Readout.Audit do
 
   import Ecto.Query, warn: false
 
-  alias Readout.Accounts.{Scope, User}
+  alias Readout.Accounts.{Membership, Scope, User}
   alias Readout.Audit.Event
   alias Readout.{Policy, Repo, Workspace}
 
@@ -101,6 +101,7 @@ defmodule Readout.Audit do
   defp actor_user(nil), do: nil
 
   defp subject_type(nil), do: nil
+  defp subject_type(%Workspace.Settings{}), do: "workspace"
 
   defp subject_type(%module{}),
     do: module |> Module.split() |> List.last() |> Macro.underscore()
@@ -109,6 +110,7 @@ defmodule Readout.Audit do
 
   defp subject_label(nil), do: nil
   defp subject_label(%User{} = user), do: user.email
+  defp subject_label(%Membership{user: %User{email: email}}), do: email
   defp subject_label(%{email: email}) when is_binary(email), do: email
   defp subject_label(%{name: name}) when is_binary(name), do: name
   defp subject_label(%{title: title}) when is_binary(title), do: title

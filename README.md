@@ -22,7 +22,7 @@ What it does:
 - **Analytics**: who opened what, which pages and for how long (measured on the server), live
   "reading now" with the reader's current page, per-link and per-viewer breakdowns, and an
   activity feed, and CSV exports of visits and time per page. In-app notifications when someone opens or finishes a document you follow.
-- **Team**: owners, admins, members and observers; invitations; audit log; English and Spanish.
+- **Team**: separate workspaces, global owners, workspace roles, invitations, and an audit log. English and Spanish.
 
 See `docs/ARCHITECTURE.md` for the design (data model, tracking, security) and `docs/ROADMAP.md`
 for what is planned next.
@@ -102,7 +102,7 @@ Operations:
 - Health: `GET /healthz` (database and storage) for the image's `HEALTHCHECK`. It answers only
   the container itself (or `HEALTH_NETWORKS`); Caddy answers 404 for it.
 - Data: the `storage` volume (files) and the `db` volume (Postgres). Back up both.
-- Internal tools under `/dev/*` (LiveDashboard, owners and admins only) are tailnet-only in Caddy.
+- Internal tools under `/dev/*` (LiveDashboard, system owners only) are tailnet-only in Caddy.
 - Logs go to stdout. Request lines show route templates (`GET /v/:slug 200 in 8ms`), never paths,
   which carry share links and tokens. `docker compose exec app bin/readout remote` opens a console.
 - Document conversion is contained: no network, its own user, PID and mount namespaces (stored files

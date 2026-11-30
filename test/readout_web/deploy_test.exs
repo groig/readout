@@ -43,6 +43,9 @@ defmodule ReadoutWeb.DeployTest do
     assert response(get(member, "/dev/dashboard"), 404)
 
     admin = log_in_user(build_conn(), admin_fixture())
-    assert get(admin, "/dev/dashboard").status in [200, 302]
+    assert response(get(admin, "/dev/dashboard"), 404)
+
+    %{conn: owner} = register_and_log_in_owner(%{conn: build_conn()})
+    assert get(owner, "/dev/dashboard").status in [200, 302]
   end
 end

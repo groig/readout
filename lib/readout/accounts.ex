@@ -194,7 +194,7 @@ defmodule Readout.Accounts do
   def get_system_user(%Scope{} = scope, id) do
     with :ok <- Policy.authorize(scope, :manage_users, :system),
          {:ok, _} <- Ecto.UUID.cast(id),
-         do: Repo.get(User, id),
+         do: Repo.get(User, id) |> Repo.preload(memberships: :workspace),
          else: (_ -> nil)
   end
 
@@ -255,7 +255,7 @@ defmodule Readout.Accounts do
   defp authorize_membership_role(scope, role), do: Policy.authorize(scope, :assign_role, role)
 
   defp write_membership(scope, user, workspace_id, membership, :remove) do
-    if user.role == :owner or
+    if Policy.system_owner?(user) or
          Repo.exists?(
            from m in Membership,
              where: m.user_id == ^user.id and m.workspace_id != ^workspace_id
@@ -275,10 +275,7 @@ defmodule Readout.Accounts do
           where: s.user_id == ^user.id and s.workspace_id == ^workspace_id
       )
 
-      Audit.log(scope, "membership.removed", membership, %{
-        email: user.email,
-        from: membership.role
-      })
+      Audit.log(scope, "membership.removed", %{membership | user: user}, %{from: membership.role})
 
       {:ok, nil}
     else
@@ -297,8 +294,7 @@ defmodule Readout.Accounts do
     with {:ok, updated} <- Repo.insert_or_update(changeset) do
       action = if membership, do: "membership.updated", else: "membership.created"
 
-      Audit.log(scope, action, updated, %{
-        email: user.email,
+      Audit.log(scope, action, %{updated | user: user}, %{
         from: membership && membership.role,
         to: role
       })
@@ -500,7 +496,7 @@ defmodule Readout.Accounts do
     role = Ecto.Changeset.get_field(changeset, :role)
 
     if user &&
-         (user.role == :owner or
+         (Policy.system_owner?(user) or
             (role != :owner and
                Repo.exists?(
                  from m in Membership,
@@ -599,6 +595,10 @@ defmodule Readout.Accounts do
     end
   end
 
+  def existing_invitee?(%Invitation{email: email}) do
+    Repo.exists?(from u in User, where: u.email == ^email)
+  end
+
   defp invitation_by_token(token, lock?) do
     with hash when is_binary(hash) <- Invitation.hash_encoded(token),
          query = from(i in Invitation, where: i.token_hash == ^hash),
@@ -658,6 +658,7 @@ defmodule Readout.Accounts do
                  where: u.id == ^id and u.email == ^invitation.email,
                  lock: "FOR UPDATE"
              ),
+           :ok <- Policy.authorize(%Scope{user: user}, :accept_invitation, invitation),
            {:ok, user} <- join_invited_workspace(user, invitation) do
         {:ok, {user, invitation, session_tokens(user)}}
       else
@@ -888,7 +889,7 @@ defmodule Readout.Accounts do
     from(t in UserToken,
       where: t.token == ^token and t.user_id == ^user.id and t.context == "session"
     )
-    |> Repo.update_all(set: [workspace_id: workspace_id])
+    |> Repo.update_all([set: [workspace_id: workspace_id]], log: false)
   end
 
   @doc """

@@ -5,7 +5,7 @@ defmodule ReadoutWeb.SettingsLive.Audit do
 
   on_mount {ReadoutWeb.UserAuth, {:can, :view_audit_log}}
 
-  alias Readout.{Accounts, Audit}
+  alias Readout.{Accounts, Audit, Policy}
   alias Readout.Accounts.User
   alias ReadoutWeb.AuditLabels
 
@@ -15,7 +15,11 @@ defmodule ReadoutWeb.SettingsLive.Audit do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} active={:settings}>
-      <:crumb navigate={~p"/settings/profile"}>{gettext("Settings")}</:crumb>
+      <:crumb navigate={
+        if(@current_scope.workspace, do: ~p"/settings/profile", else: ~p"/settings/workspace/system")
+      }>
+        {gettext("Settings")}
+      </:crumb>
       <:crumb>{gettext("Audit log")}</:crumb>
 
       <Layouts.settings_nav current_scope={@current_scope} active={:audit} />
@@ -78,7 +82,12 @@ defmodule ReadoutWeb.SettingsLive.Audit do
             <span class="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-inset text-fg-subtle">
               <.icon name={AuditLabels.icon(event)} class="size-3.5" />
             </span>
-            <p class="min-w-0 flex-1 text-sm text-fg">{AuditLabels.describe(event)}</p>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm text-fg">{AuditLabels.describe(event)}</p>
+              <p :if={@system_audit} class="mt-0.5 truncate text-xs text-fg-muted">
+                {if(event.workspace, do: event.workspace.name, else: gettext("System"))}
+              </p>
+            </div>
             <.relative_time
               at={event.inserted_at}
               scope={@current_scope}
@@ -101,11 +110,13 @@ defmodule ReadoutWeb.SettingsLive.Audit do
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
     if connected?(socket), do: Audit.subscribe(scope)
+    system_audit = Policy.can?(scope, :view_all_audit_log, :system)
+    people = if system_audit, do: Accounts.list_users(scope), else: Accounts.list_members(scope)
 
     {:ok,
      socket
      |> assign(:page_title, gettext("Audit log"))
-     |> assign(:people, Accounts.list_members(scope))}
+     |> assign(people: people, system_audit: system_audit)}
   end
 
   @impl true

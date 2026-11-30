@@ -128,6 +128,7 @@ defmodule ReadoutWeb.Layouts do
       </div>
 
       <.live_component
+        :if={@current_scope.workspace}
         module={ReadoutWeb.CommandPalette}
         id="command-palette"
         current_scope={@current_scope}
@@ -148,7 +149,12 @@ defmodule ReadoutWeb.Layouts do
         phx-click={JS.dispatch("readout:pick-file")}
       />
       <.help_sheet current_scope={@current_scope} topic={ReadoutWeb.Help.topic(@help, @active)} />
-      <.live_component module={ReadoutWeb.Tour} id="tour" current_scope={@current_scope} />
+      <.live_component
+        :if={@current_scope.workspace}
+        module={ReadoutWeb.Tour}
+        id="tour"
+        current_scope={@current_scope}
+      />
 
       <button
         :if={@workspaces != []}
@@ -161,10 +167,34 @@ defmodule ReadoutWeb.Layouts do
       />
 
       <%!-- Invisible shortcut targets for navigation (see the .Shortcuts hook). --%>
-      <.link navigate={~p"/documents"} data-shortcut="g d" class="hidden" tabindex="-1"></.link>
-      <.link navigate={~p"/analytics"} data-shortcut="g a" class="hidden" tabindex="-1"></.link>
-      <.link navigate={~p"/rooms"} data-shortcut="g r" class="hidden" tabindex="-1"></.link>
-      <.link navigate={~p"/settings/profile"} data-shortcut="g s" class="hidden" tabindex="-1"></.link>
+      <.link
+        :if={@current_scope.workspace}
+        navigate={~p"/documents"}
+        data-shortcut="g d"
+        class="hidden"
+        tabindex="-1"
+      ></.link>
+      <.link
+        :if={@current_scope.workspace}
+        navigate={~p"/analytics"}
+        data-shortcut="g a"
+        class="hidden"
+        tabindex="-1"
+      ></.link>
+      <.link
+        :if={@current_scope.workspace}
+        navigate={~p"/rooms"}
+        data-shortcut="g r"
+        class="hidden"
+        tabindex="-1"
+      ></.link>
+      <.link
+        :if={@current_scope.workspace}
+        navigate={~p"/settings/profile"}
+        data-shortcut="g s"
+        class="hidden"
+        tabindex="-1"
+      ></.link>
       <.link
         :if={Policy.can?(@current_scope, :view_members, :workspace)}
         navigate={~p"/settings/members"}
@@ -315,7 +345,7 @@ defmodule ReadoutWeb.Layouts do
           </:item>
           <:item :if={@workspaces != []} separator />
           <:item label><span class="block truncate" title={@user.email}>{@user.email}</span></:item>
-          <:item icon="hero-user-circle-mini" navigate={~p"/settings/profile"}>
+          <:item :if={@workspace} icon="hero-user-circle-mini" navigate={~p"/settings/profile"}>
             {gettext("Profile")}
           </:item>
           <:item
@@ -325,10 +355,17 @@ defmodule ReadoutWeb.Layouts do
           >
             {gettext("Workspace settings")}
           </:item>
+          <:item
+            :if={Policy.can?(@current_scope, :manage_workspaces, :system)}
+            icon="hero-squares-2x2-mini"
+            navigate={~p"/settings/workspace/system"}
+          >
+            {gettext("System administration")}
+          </:item>
           <:item icon="hero-question-mark-circle-mini" phx-click={open_dialog("help")} shortcut="?">
             {gettext("Help and shortcuts")}
           </:item>
-          <:item icon="hero-map-mini" phx-click={ReadoutWeb.Tour.start()}>
+          <:item :if={@workspace} icon="hero-map-mini" phx-click={ReadoutWeb.Tour.start()}>
             {gettext("Take the tour again")}
           </:item>
           <:item separator />
@@ -342,7 +379,7 @@ defmodule ReadoutWeb.Layouts do
         </.dropdown>
       </div>
 
-      <div class="px-2.5 pb-2">
+      <div :if={@workspace} class="px-2.5 pb-2">
         <button
           id="search-button"
           type="button"
@@ -364,7 +401,7 @@ defmodule ReadoutWeb.Layouts do
         aria-label={gettext("Main")}
       >
         <%!-- One target for the walkthrough's first step. --%>
-        <div id="nav-library" class="flex flex-col gap-0.5">
+        <div :if={@workspace} id="nav-library" class="flex flex-col gap-0.5">
           <.nav_item
             id="nav-documents"
             navigate={~p"/documents"}
@@ -385,6 +422,7 @@ defmodule ReadoutWeb.Layouts do
           </.nav_item>
         </div>
         <.nav_item
+          :if={@workspace}
           id="nav-analytics"
           navigate={~p"/analytics"}
           icon="hero-chart-bar"
@@ -395,7 +433,7 @@ defmodule ReadoutWeb.Layouts do
         </.nav_item>
         <.nav_item
           id="nav-settings"
-          navigate={~p"/settings/profile"}
+          navigate={if(@workspace, do: ~p"/settings/profile", else: ~p"/settings/workspace/system")}
           icon="hero-cog-6-tooth"
           active={@active == :settings}
           shortcut="G S"
@@ -406,7 +444,7 @@ defmodule ReadoutWeb.Layouts do
 
       <div class="flex items-center gap-2 border-t border-border p-2.5 sidebar-collapsed:md:flex-col">
         <.link
-          navigate={~p"/settings/profile"}
+          navigate={if(@workspace, do: ~p"/settings/profile", else: ~p"/settings/workspace/system")}
           class="flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 transition-colors hover:bg-hover"
         >
           <.avatar name={User.display_name(@user)} color={@user.avatar_color} size="sm" />
@@ -418,6 +456,7 @@ defmodule ReadoutWeb.Layouts do
           </span>
         </.link>
         <.live_component
+          :if={@workspace}
           module={ReadoutWeb.NotificationsComponent}
           id="notifications"
           current_scope={@current_scope}
@@ -481,10 +520,20 @@ defmodule ReadoutWeb.Layouts do
     <div class="mb-8">
       <h1 class="mb-4 text-2xl font-semibold text-fg">{gettext("Settings")}</h1>
       <.tabs id="settings-tabs" class="overflow-x-auto">
-        <:tab navigate={~p"/settings/profile"} active={@active == :profile} id="tab-profile">
+        <:tab
+          :if={@current_scope.workspace}
+          navigate={~p"/settings/profile"}
+          active={@active == :profile}
+          id="tab-profile"
+        >
           {gettext("Profile")}
         </:tab>
-        <:tab navigate={~p"/settings/account"} active={@active == :account} id="tab-account">
+        <:tab
+          :if={@current_scope.workspace}
+          navigate={~p"/settings/account"}
+          active={@active == :account}
+          id="tab-account"
+        >
           {gettext("Email and password")}
         </:tab>
         <:tab
@@ -496,7 +545,10 @@ defmodule ReadoutWeb.Layouts do
           {gettext("Members")}
         </:tab>
         <:tab
-          :if={Policy.can?(@current_scope, :view_audit_log, :workspace)}
+          :if={
+            Policy.can?(@current_scope, :view_all_audit_log, :system) ||
+              Policy.can?(@current_scope, :view_audit_log, :workspace)
+          }
           navigate={~p"/settings/audit"}
           active={@active == :audit}
           id="tab-audit"
@@ -510,6 +562,14 @@ defmodule ReadoutWeb.Layouts do
           id="tab-workspace"
         >
           {gettext("Workspace")}
+        </:tab>
+        <:tab
+          :if={Policy.can?(@current_scope, :manage_workspaces, :system)}
+          navigate={~p"/settings/workspace/system"}
+          active={@active == :system}
+          id="tab-system"
+        >
+          {gettext("System")}
         </:tab>
       </.tabs>
     </div>
@@ -525,7 +585,7 @@ defmodule ReadoutWeb.Layouts do
 
   @doc "One line describing what a role can do."
   def role_description(:owner),
-    do: gettext("Everything, including workspace settings and admins.")
+    do: gettext("Manages all workspaces and users.")
 
   def role_description(:admin), do: gettext("Manages people and sees every document.")
 

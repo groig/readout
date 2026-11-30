@@ -25,6 +25,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
     {"motion", "Motion"},
     {"buttons", "Buttons"},
     {"forms", "Forms"},
+    {"settings-navigation", "Settings navigation"},
     {"overlays", "Overlays"},
     {"display", "Display"},
     {"data", "Data"},
@@ -262,6 +263,10 @@ defmodule ReadoutWeb.Dev.DesignLive do
         </.section>
 
         <%!-- Overlays --%>
+        <.section id="settings-navigation" title="Settings navigation">
+          <Layouts.settings_nav current_scope={@current_scope} active={:profile} />
+        </.section>
+
         <.section
           id="overlays"
           title="Overlays"

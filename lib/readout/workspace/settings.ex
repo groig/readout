@@ -5,7 +5,7 @@ defmodule Readout.Workspace.Settings do
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "workspaces" do
-    field :name, :string, default: "Readout"
+    field :name, :string
     field :slug, :string
     field :archived_at, :utc_datetime
 
@@ -26,7 +26,9 @@ defmodule Readout.Workspace.Settings do
     |> cast(attrs, [:slug])
     |> validate_required([:slug])
     |> validate_length(:slug, max: 60)
-    |> validate_format(:slug, ~r/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/)
+    |> validate_format(:slug, ~r/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/,
+      message: "must use lowercase letters, numbers and single hyphens between words"
+    )
     |> unique_constraint(:slug)
   end
 end

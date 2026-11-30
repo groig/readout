@@ -84,6 +84,8 @@ defmodule ReadoutWeb.Router do
       live "/settings/members", SettingsLive.Members, :index
       live "/settings/audit", SettingsLive.Audit, :index
       live "/settings/workspace", SettingsLive.Workspace, :edit
+      live "/settings/workspace/system", SettingsLive.System, :index
+      live "/settings/workspace/system/users", SettingsLive.System, :users
     end
 
     post "/workspaces/:id/switch", WorkspaceSessionController, :update
@@ -116,6 +118,7 @@ defmodule ReadoutWeb.Router do
     end
 
     post "/users/log-in", UserSessionController, :create
+    post "/invitations/:token/accept", UserSessionController, :join_existing
     delete "/users/log-out", UserSessionController, :delete
   end
 
@@ -135,16 +138,19 @@ defmodule ReadoutWeb.Router do
   end
 
   ## Internal tools under /dev: tailnet-only in production (one Caddy rule
-  ## covers the prefix). LiveDashboard also requires an owner or admin.
+  ## covers the prefix). LiveDashboard also requires a system owner.
 
   import Phoenix.LiveDashboard.Router
 
   scope "/dev" do
-    pipe_through [:browser, :require_authenticated_user, :require_workspace_admin]
+    pipe_through [:browser, :require_authenticated_user, :require_system_dashboard]
 
     live_dashboard "/dashboard",
       metrics: ReadoutWeb.Telemetry,
-      on_mount: [ReadoutWeb.AdminNetwork, {ReadoutWeb.UserAuth, {:can, :manage_members}}]
+      on_mount: [
+        ReadoutWeb.AdminNetwork,
+        {ReadoutWeb.UserAuth, {:can, :view_system_dashboard, :system}}
+      ]
   end
 
   if Application.compile_env(:readout, :dev_routes) do
