@@ -106,7 +106,7 @@ defmodule ReadoutWeb.CommandPalette do
           <span class="flex items-center gap-1"><.kbd>↵</.kbd>
           {gettext("open")}</span>
           <span class="ml-auto flex items-center gap-1"><.kbd>?</.kbd>
-          {gettext("all shortcuts")}</span>
+          {gettext("help")}</span>
         </footer>
       </div>
       <.link id="palette-logout" href={~p"/users/log-out"} method="delete" class="hidden"></.link>
@@ -320,12 +320,21 @@ defmodule ReadoutWeb.CommandPalette do
         action: {:js, JS.dispatch("readout:toggle-sidebar")}
       },
       %{
-        id: "shortcuts",
+        id: "help",
         group: actions,
-        label: gettext("Keyboard shortcuts"),
-        icon: "hero-command-line",
+        label: gettext("Help and shortcuts"),
+        keywords: gettext("how to guide keyboard shortcuts support"),
+        icon: "hero-question-mark-circle",
         keys: ["?"],
-        action: {:js, open_dialog("shortcuts")}
+        action: {:js, open_dialog("help")}
+      },
+      %{
+        id: "tour",
+        group: actions,
+        label: gettext("Take the tour again"),
+        keywords: gettext("walkthrough introduction help getting started"),
+        icon: "hero-map",
+        action: {:js, ReadoutWeb.Tour.start()}
       },
       %{
         id: "log-out",

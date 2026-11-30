@@ -18,7 +18,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope} active={:settings}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} active={:settings} help={:invite}>
       <:crumb navigate={~p"/settings/profile"}>{gettext("Settings")}</:crumb>
       <:crumb>{gettext("Members")}</:crumb>
 

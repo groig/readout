@@ -455,6 +455,36 @@ defmodule Readout.Accounts do
     user |> Ecto.Changeset.change(theme: theme) |> Repo.update()
   end
 
+  ## First-time walkthrough
+
+  @doc "Whether the walkthrough should show (never finished or skipped, or restarted)."
+  def tour_pending?(%User{tour_completed_at: nil}), do: true
+  def tour_pending?(%User{}), do: false
+
+  # The tour writes go straight to the row: the scope's copy of the user is
+  # the one loaded when the page mounted, so a changeset against it would
+  # skip fields that only look unchanged.
+
+  @doc "Remembers the caller's place in the walkthrough while it moves between pages."
+  def update_tour_step(%Scope{user: user}, step) when is_integer(step) and step >= 0 do
+    set_tour(user, tour_step: step)
+  end
+
+  @doc "Marks the walkthrough as done (finished or skipped): it won't start again by itself."
+  def complete_tour(%Scope{user: user}) do
+    set_tour(user, tour_completed_at: DateTime.utc_now(:second), tour_step: 0)
+  end
+
+  @doc "Starts the walkthrough again from the first step (\"Take the tour again\")."
+  def restart_tour(%Scope{user: user}), do: set_tour(user, tour_completed_at: nil, tour_step: 0)
+
+  defp set_tour(%User{id: id}, fields) do
+    case from(u in User, where: u.id == ^id, select: u) |> Repo.update_all(set: fields) do
+      {1, [user]} -> {:ok, user}
+      {0, []} -> {:error, :not_found}
+    end
+  end
+
   @last_active_resolution_seconds 300
 
   @doc """

@@ -15,7 +15,13 @@ defmodule ReadoutWeb.DocumentLive.Analytics do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope} active={:documents} width="wide">
+    <Layouts.app
+      flash={@flash}
+      current_scope={@current_scope}
+      active={:documents}
+      help={:read}
+      width="wide"
+    >
       <:crumb navigate={~p"/documents"}>{gettext("Documents")}</:crumb>
       <:crumb navigate={~p"/documents/#{@document}"}>{@document.title}</:crumb>
       <:crumb>{gettext("Analytics")}</:crumb>

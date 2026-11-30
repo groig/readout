@@ -427,6 +427,72 @@
     --dialog-width: 38rem;
   }
 
+  /* The first-time walkthrough (ReadoutWeb.Tour): a full-screen modal
+     <dialog> holding a spotlight (a hole cut by a huge box-shadow) and the
+     step's card. The .Tour hook sets their top/left/size; transitions start
+     once the first step is placed ([data-ready]). */
+  .ui-tour {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--color-fg);
+  }
+
+  .ui-tour::backdrop {
+    background: transparent;
+  }
+
+  .ui-tour-spot {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: var(--radius-lg);
+    pointer-events: none;
+    box-shadow: 0 0 0 200vmax oklch(18% 0.01 70 / 0.42);
+    opacity: 0;
+  }
+
+  [data-theme="dark"] .ui-tour-spot {
+    box-shadow: 0 0 0 200vmax oklch(5% 0 0 / 0.62);
+  }
+
+  .ui-tour[data-placement="anchored"] .ui-tour-spot {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
+  }
+
+  .ui-tour-card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(21rem, calc(100vw - 1.5rem));
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+
+  .ui-tour[data-ready] .ui-tour-spot,
+  .ui-tour[data-ready] .ui-tour-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      top var(--duration-slow) var(--ease-out),
+      left var(--duration-slow) var(--ease-out),
+      width var(--duration-slow) var(--ease-out),
+      height var(--duration-slow) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
   /* Toasts and other list items slide in when they appear. */
   .ui-enter {
     transition:

@@ -25,6 +25,9 @@ defmodule Readout.Accounts.User do
     field :notifications_enabled, :boolean, default: true
     field :deactivated_at, :utc_datetime
     field :last_active_at, :utc_datetime
+    # The first-time walkthrough: nil means not yet finished or skipped.
+    field :tour_completed_at, :utc_datetime
+    field :tour_step, :integer, default: 0
 
     timestamps(type: :utc_datetime)
   end

@@ -265,11 +265,17 @@ defmodule ReadoutWeb.Dev.DesignLive do
         <.section
           id="overlays"
           title="Overlays"
-          lead="Native <dialog> for dialogs and sheets (focus trap, Esc, top layer). Dropdowns close on click-away and Esc. Tooltips are pure CSS."
+          lead="Native <dialog> for dialogs and sheets (focus trap, Esc, top layer). Dropdowns close on click-away and Esc. Tooltips are pure CSS. The help panel and the walkthrough (ReadoutWeb.Tour: a full-screen modal dialog with a spotlight and a card placed by its hook) live in the shell."
         >
           <div class="flex flex-wrap items-center gap-2">
             <.button phx-click={open_dialog("demo-dialog")}>Open dialog</.button>
             <.button phx-click={open_dialog("demo-sheet")}>Open sheet</.button>
+            <.button phx-click={open_dialog("help")} icon="hero-question-mark-circle-mini">
+              Help panel (?)
+            </.button>
+            <.button phx-click={ReadoutWeb.Tour.start()} icon="hero-map-mini">
+              Walkthrough
+            </.button>
             <.dropdown id="demo-dropdown" align="start">
               <:trigger>
                 <.button trailing_icon="hero-chevron-down-mini">Dropdown</.button>

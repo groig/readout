@@ -11,7 +11,7 @@ defmodule ReadoutWeb.ShellTest do
       {:ok, lv, _html} = live(conn, path)
       assert has_element?(lv, "#sidebar")
       assert has_element?(lv, "#command-palette")
-      assert has_element?(lv, "#shortcuts")
+      assert has_element?(lv, "#help")
       assert has_element?(lv, "[data-shortcut='mod+k']")
     end
   end

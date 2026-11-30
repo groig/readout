@@ -22,13 +22,16 @@ defmodule Readout.AccountsFixtures do
 
   @doc """
   Creates an active, confirmed user. Pass `role:` (default `:member`).
+
+  The first-time walkthrough is marked as done so it doesn't cover other
+  tests' pages; pass `tour_completed_at: nil` for a brand-new user.
   """
   def user_fixture(attrs \\ %{}) do
-    attrs = Map.new(attrs)
+    attrs = Map.new(attrs) |> Map.put_new(:tour_completed_at, DateTime.utc_now(:second))
     {role, attrs} = Map.pop(attrs, :role, :member)
     # Profile-only fields are set after creation, as people do in their profile.
     {profile, attrs} =
-      Map.split(attrs, [:notifications_enabled, :avatar_color, :theme])
+      Map.split(attrs, [:notifications_enabled, :avatar_color, :theme, :tour_completed_at])
 
     %User{}
     |> User.create_changeset(valid_user_attributes(attrs), role)

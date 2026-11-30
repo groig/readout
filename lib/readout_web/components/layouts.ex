@@ -45,6 +45,10 @@ defmodule ReadoutWeb.Layouts do
   attr :active, :atom, default: nil, doc: "the sidebar item to highlight"
   attr :width, :string, default: "default", values: ~w(default wide full)
 
+  attr :help, :atom,
+    default: nil,
+    doc: "the help article (`ReadoutWeb.Help`) the help panel opens on; defaults from `active`"
+
   slot :crumb do
     attr :navigate, :string
   end
@@ -96,7 +100,16 @@ defmodule ReadoutWeb.Layouts do
               <% end %>
             <% end %>
           </nav>
-          <div class="ml-auto flex items-center gap-1.5">{render_slot(@actions)}</div>
+          <div class="ml-auto flex items-center gap-1.5">
+            {render_slot(@actions)}
+            <.icon_button
+              id="help-button"
+              icon="hero-question-mark-circle"
+              label={gettext("Help")}
+              data-shortcut="?"
+              phx-click={open_dialog("help")}
+            />
+          </div>
         </header>
 
         <main
@@ -130,7 +143,8 @@ defmodule ReadoutWeb.Layouts do
         data-shortcut="u"
         phx-click={JS.dispatch("readout:pick-file")}
       />
-      <.shortcuts_sheet current_scope={@current_scope} />
+      <.help_sheet current_scope={@current_scope} topic={ReadoutWeb.Help.topic(@help, @active)} />
+      <.live_component module={ReadoutWeb.Tour} id="tour" current_scope={@current_scope} />
 
       <%!-- Invisible shortcut targets for navigation (see the .Shortcuts hook). --%>
       <.link navigate={~p"/documents"} data-shortcut="g d" class="hidden" tabindex="-1"></.link>
@@ -144,13 +158,6 @@ defmodule ReadoutWeb.Layouts do
         class="hidden"
         tabindex="-1"
       ></.link>
-      <button
-        type="button"
-        class="hidden"
-        tabindex="-1"
-        data-shortcut="?"
-        phx-click={open_dialog("shortcuts")}
-      />
       <button
         type="button"
         class="hidden"
@@ -171,6 +178,8 @@ defmodule ReadoutWeb.Layouts do
           this.seq = ""
           this.onKey = (e) => {
             const mod = e.metaKey || e.ctrlKey
+            // The walkthrough owns the keyboard while it's open.
+            if (document.querySelector("dialog[data-tour][open]")) return
             if (mod && e.key.toLowerCase() === "k") return this.fire("mod+k", e)
             if (mod || e.altKey || e.repeat) return
             const t = e.target
@@ -270,8 +279,11 @@ defmodule ReadoutWeb.Layouts do
           >
             {gettext("Workspace settings")}
           </:item>
-          <:item icon="hero-command-line-mini" phx-click={open_dialog("shortcuts")} shortcut="?">
-            {gettext("Keyboard shortcuts")}
+          <:item icon="hero-question-mark-circle-mini" phx-click={open_dialog("help")} shortcut="?">
+            {gettext("Help and shortcuts")}
+          </:item>
+          <:item icon="hero-map-mini" phx-click={ReadoutWeb.Tour.start()}>
+            {gettext("Take the tour again")}
           </:item>
           <:item separator />
           <:item
@@ -286,6 +298,7 @@ defmodule ReadoutWeb.Layouts do
 
       <div class="px-2.5 pb-2">
         <button
+          id="search-button"
           type="button"
           phx-click={open_dialog("command-palette")}
           class="group flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-2 text-sm text-fg-subtle shadow-xs transition-[border-color,color] hover:border-border-strong hover:text-fg-muted sidebar-collapsed:md:justify-center sidebar-collapsed:md:px-0"
@@ -300,26 +313,33 @@ defmodule ReadoutWeb.Layouts do
       </div>
 
       <nav
+        id="main-nav"
         class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-1"
         aria-label={gettext("Main")}
       >
+        <%!-- One target for the walkthrough's first step. --%>
+        <div id="nav-library" class="flex flex-col gap-0.5">
+          <.nav_item
+            id="nav-documents"
+            navigate={~p"/documents"}
+            icon="hero-document-text"
+            active={@active == :documents}
+            shortcut="G D"
+          >
+            {gettext("Documents")}
+          </.nav_item>
+          <.nav_item
+            id="nav-rooms"
+            navigate={~p"/rooms"}
+            icon="hero-rectangle-stack"
+            active={@active == :rooms}
+            shortcut="G R"
+          >
+            {gettext("Rooms")}
+          </.nav_item>
+        </div>
         <.nav_item
-          navigate={~p"/documents"}
-          icon="hero-document-text"
-          active={@active == :documents}
-          shortcut="G D"
-        >
-          {gettext("Documents")}
-        </.nav_item>
-        <.nav_item
-          navigate={~p"/rooms"}
-          icon="hero-rectangle-stack"
-          active={@active == :rooms}
-          shortcut="G R"
-        >
-          {gettext("Rooms")}
-        </.nav_item>
-        <.nav_item
+          id="nav-analytics"
           navigate={~p"/analytics"}
           icon="hero-chart-bar"
           active={@active == :analytics}
@@ -328,6 +348,7 @@ defmodule ReadoutWeb.Layouts do
           {gettext("Analytics")}
         </.nav_item>
         <.nav_item
+          id="nav-settings"
           navigate={~p"/settings/profile"}
           icon="hero-cog-6-tooth"
           active={@active == :settings}
@@ -360,6 +381,7 @@ defmodule ReadoutWeb.Layouts do
     """
   end
 
+  attr :id, :string, required: true
   attr :navigate, :string, required: true
   attr :icon, :string, required: true
   attr :active, :boolean, default: false
@@ -369,6 +391,7 @@ defmodule ReadoutWeb.Layouts do
   defp nav_item(assigns) do
     ~H"""
     <.link
+      id={@id}
       navigate={@navigate}
       aria-current={@active && "page"}
       class={[
@@ -462,32 +485,96 @@ defmodule ReadoutWeb.Layouts do
 
   def role_description(:observer), do: gettext("Read-only access to documents and analytics.")
 
-  ## Keyboard shortcuts sheet
+  ## Help panel
 
+  # The "?" panel: the walkthrough, short how-tos (opened on the one for the
+  # current page) and the keyboard shortcuts. Articles live in ReadoutWeb.Help.
   attr :current_scope, :map, required: true
+  attr :topic, :atom, default: nil
 
-  defp shortcuts_sheet(assigns) do
+  defp help_sheet(assigns) do
+    articles = ReadoutWeb.Help.articles(assigns.current_scope)
+    {here, others} = Enum.split_with(articles, &(&1.id == assigns.topic))
+    assigns = assign(assigns, :articles, here ++ others)
+
     ~H"""
-    <.sheet id="shortcuts" title={gettext("Keyboard shortcuts")} width="24rem">
-      <div class="space-y-6">
-        <section :for={{group, items} <- shortcut_groups()}>
-          <h3 class="mb-2 text-xs font-medium text-fg-subtle">{group}</h3>
-          <ul class="divide-y divide-border rounded-lg border border-border">
-            <li
-              :for={{label, keys} <- items}
-              class="flex items-center justify-between px-3 py-2 text-sm"
+    <.sheet id="help" title={gettext("Help")} width="26rem">
+      <div class="space-y-7">
+        <button
+          id="help-tour"
+          type="button"
+          phx-click={close_dialog("help") |> ReadoutWeb.Tour.start()}
+          class="group flex w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-xs transition-[border-color,background-color] duration-(--duration-fast) hover:border-border-strong hover:bg-hover"
+        >
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-fg">
+            <.icon name="hero-map" class="size-5" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-medium text-fg">{gettext("Take the tour again")}</span>
+            <span class="block text-xs text-fg-muted">
+              {gettext("A one-minute walk through the essentials.")}
+            </span>
+          </span>
+          <.icon
+            name="hero-chevron-right-mini"
+            class="size-4 text-fg-subtle transition-transform duration-(--duration-fast) group-hover:translate-x-0.5"
+          />
+        </button>
+
+        <section id="help-articles">
+          <h3 class="mb-2 text-xs font-medium text-fg-subtle">{gettext("How to")}</h3>
+          <div class="divide-y divide-border rounded-lg border border-border">
+            <details
+              :for={article <- @articles}
+              id={"help-article-#{article.id}"}
+              open={article.id == @topic}
+              class="group"
+              phx-mounted={JS.ignore_attributes(["open"])}
             >
-              <span class="text-fg">{label}</span>
-              <span class="flex items-center gap-1">
-                <%= for {key, i} <- Enum.with_index(keys) do %>
-                  <span :if={i > 0 and key != "+"} class="text-2xs text-fg-faint">
-                    {gettext("then")}
-                  </span>
-                  <.kbd>{key}</.kbd>
-                <% end %>
-              </span>
-            </li>
-          </ul>
+              <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-fg transition-colors duration-(--duration-fast) select-none hover:bg-hover [&::-webkit-details-marker]:hidden">
+                <.icon
+                  name="hero-chevron-right-mini"
+                  class="size-4 shrink-0 text-fg-subtle transition-transform duration-(--duration-fast) ease-(--ease-out) group-open:rotate-90"
+                />
+                <span class="flex-1">{article.title}</span>
+                <.badge :if={article.id == @topic} tone="accent">{gettext("This page")}</.badge>
+              </summary>
+              <div class="px-3 pt-0.5 pb-3.5 pl-9">
+                <ol class="list-decimal space-y-1.5 pl-4 text-sm text-fg-muted marker:text-fg-subtle">
+                  <li :for={step <- article.steps}>{step}</li>
+                </ol>
+                <p
+                  :if={article.tip}
+                  class="mt-3 flex gap-2 rounded-md bg-inset px-2.5 py-2 text-xs text-fg-muted"
+                >
+                  <.icon name="hero-light-bulb-micro" class="mt-px size-3.5 shrink-0 text-fg-subtle" />
+                  {article.tip}
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="help-shortcuts" class="space-y-6">
+          <div :for={{group, items} <- shortcut_groups()}>
+            <h3 class="mb-2 text-xs font-medium text-fg-subtle">{group}</h3>
+            <ul class="divide-y divide-border rounded-lg border border-border">
+              <li
+                :for={{label, keys} <- items}
+                class="flex items-center justify-between px-3 py-2 text-sm"
+              >
+                <span class="text-fg">{label}</span>
+                <span class="flex items-center gap-1">
+                  <%= for {key, i} <- Enum.with_index(keys) do %>
+                    <span :if={i > 0 and key != "+"} class="text-2xs text-fg-faint">
+                      {gettext("then")}
+                    </span>
+                    <.kbd>{key}</.kbd>
+                  <% end %>
+                </span>
+              </li>
+            </ul>
+          </div>
         </section>
       </div>
     </.sheet>
@@ -496,12 +583,12 @@ defmodule ReadoutWeb.Layouts do
 
   defp shortcut_groups do
     [
-      {gettext("General"),
+      {gettext("Keyboard shortcuts"),
        [
          {gettext("Open command palette"), ["mod", "K"]},
          {gettext("Upload a document"), ["U"]},
          {gettext("Notifications"), ["N"]},
-         {gettext("Show keyboard shortcuts"), ["?"]},
+         {gettext("Help and shortcuts"), ["?"]},
          {gettext("Toggle sidebar"), ["["]},
          {gettext("Focus search"), ["/"]}
        ]},

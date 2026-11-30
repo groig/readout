@@ -165,7 +165,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:450
+#: lib/readout_web/components/layouts.ex:473
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -185,15 +185,15 @@ msgstr ""
 msgid "All roles"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:328
-#: lib/readout_web/components/layouts.ex:512
+#: lib/readout_web/components/layouts.ex:348
+#: lib/readout_web/components/layouts.ex:599
 #: lib/readout_web/live/analytics_live.ex:16
 #: lib/readout_web/live/analytics_live.ex:19
 #: lib/readout_web/live/analytics_live.ex:183
 #: lib/readout_web/live/command_palette.ex:245
-#: lib/readout_web/live/document_live/analytics.ex:21
-#: lib/readout_web/live/document_live/analytics.ex:34
-#: lib/readout_web/live/document_live/show.ex:196
+#: lib/readout_web/live/document_live/analytics.ex:27
+#: lib/readout_web/live/document_live/analytics.ex:40
+#: lib/readout_web/live/document_live/show.ex:202
 #: lib/readout_web/live/room_live/show.ex:85
 #, elixir-autogen, elixir-format
 msgid "Analytics"
@@ -212,7 +212,7 @@ msgstr ""
 msgid "At least 12 characters."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:433
+#: lib/readout_web/components/layouts.ex:456
 #: lib/readout_web/live/command_palette.ex:281
 #: lib/readout_web/live/settings_live/audit.ex:19
 #: lib/readout_web/live/settings_live/audit.ex:24
@@ -232,15 +232,15 @@ msgstr ""
 msgid "Avatar colour"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:78
+#: lib/readout_web/components/layouts.ex:82
 #, elixir-autogen, elixir-format
 msgid "Breadcrumb"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:247
 #: lib/readout_web/live/document_live/link_components.ex:329
-#: lib/readout_web/live/document_live/show.ex:177
-#: lib/readout_web/live/document_live/show.ex:294
+#: lib/readout_web/live/document_live/show.ex:183
+#: lib/readout_web/live/document_live/show.ex:300
 #: lib/readout_web/live/room_live/index.ex:101
 #: lib/readout_web/live/room_live/show.ex:288
 #: lib/readout_web/live/room_live/show.ex:304
@@ -272,13 +272,13 @@ msgstr ""
 msgid "Choose a password"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:464
+#: lib/readout_web/live/document_live/show.ex:470
 #: lib/readout_web/live/settings_live/workspace.ex:66
 #, elixir-autogen, elixir-format
 msgid "Choose a person"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:779
+#: lib/readout_web/live/document_live/show.ex:785
 #: lib/readout_web/live/settings_live/workspace.ex:150
 #, elixir-autogen, elixir-format
 msgid "Choose a person first."
@@ -306,7 +306,7 @@ msgstr ""
 msgid "Confirm new password"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:652
+#: lib/readout_web/components/layouts.ex:739
 #, elixir-autogen, elixir-format
 msgid "Connection lost"
 msgstr ""
@@ -347,8 +347,8 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:544
-#: lib/readout_web/live/command_palette.ex:339
+#: lib/readout_web/components/layouts.ex:631
+#: lib/readout_web/live/command_palette.ex:348
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr ""
@@ -382,18 +382,18 @@ msgid "Dismiss"
 msgstr ""
 
 #: lib/readout_web/audit_labels.ex:14
-#: lib/readout_web/components/layouts.ex:312
-#: lib/readout_web/components/layouts.ex:510
+#: lib/readout_web/components/layouts.ex:329
+#: lib/readout_web/components/layouts.ex:597
 #: lib/readout_web/live/command_palette.ex:162
 #: lib/readout_web/live/command_palette.ex:178
 #: lib/readout_web/live/command_palette.ex:193
 #: lib/readout_web/live/command_palette.ex:206
 #: lib/readout_web/live/command_palette.ex:228
-#: lib/readout_web/live/document_live/analytics.ex:19
+#: lib/readout_web/live/document_live/analytics.ex:25
 #: lib/readout_web/live/document_live/index.ex:17
 #: lib/readout_web/live/document_live/index.ex:32
 #: lib/readout_web/live/document_live/index.ex:306
-#: lib/readout_web/live/document_live/show.ex:23
+#: lib/readout_web/live/document_live/show.ex:29
 #: lib/readout_web/live/room_live/show.ex:70
 #, elixir-autogen, elixir-format
 msgid "Documents"
@@ -401,6 +401,7 @@ msgstr ""
 
 #: lib/readout_web/live/room_live/show.ex:262
 #: lib/readout_web/live/settings_live/members.ex:302
+#: lib/readout_web/live/tour.ex:250
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr ""
@@ -419,7 +420,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:417
+#: lib/readout_web/components/layouts.ex:440
 #: lib/readout_web/live/command_palette.ex:262
 #: lib/readout_web/live/user_live/settings.ex:14
 #: lib/readout_web/live/user_live/settings.ex:122
@@ -437,7 +438,7 @@ msgstr ""
 msgid "Email me a sign-in link"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:456
+#: lib/readout_web/components/layouts.ex:479
 #, elixir-autogen, elixir-format
 msgid "Everything, including workspace settings and admins."
 msgstr ""
@@ -458,18 +459,17 @@ msgstr ""
 msgid "Expires on %{date}."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:506
+#: lib/readout_web/components/layouts.ex:593
 #, elixir-autogen, elixir-format
 msgid "Focus search"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:499
 #: lib/readout_web/live/settings_live/workspace.ex:24
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:508
+#: lib/readout_web/components/layouts.ex:595
 #: lib/readout_web/live/command_palette.ex:178
 #: lib/readout_web/live/command_palette.ex:220
 #, elixir-autogen, elixir-format
@@ -560,9 +560,7 @@ msgstr ""
 msgid "Keep me signed in on this device"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:274
-#: lib/readout_web/components/layouts.ex:471
-#: lib/readout_web/live/command_palette.ex:325
+#: lib/readout_web/components/layouts.ex:586
 #, elixir-autogen, elixir-format
 msgid "Keyboard shortcuts"
 msgstr ""
@@ -587,8 +585,8 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:543
-#: lib/readout_web/live/command_palette.ex:338
+#: lib/readout_web/components/layouts.ex:630
+#: lib/readout_web/live/command_palette.ex:347
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr ""
@@ -603,13 +601,13 @@ msgstr ""
 msgid "Load older entries"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:282
-#: lib/readout_web/live/command_palette.ex:333
+#: lib/readout_web/components/layouts.ex:294
+#: lib/readout_web/live/command_palette.ex:342
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:304
+#: lib/readout_web/components/layouts.ex:318
 #, elixir-autogen, elixir-format
 msgid "Main"
 msgstr ""
@@ -619,19 +617,19 @@ msgstr ""
 msgid "Make %{role}"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:458
+#: lib/readout_web/components/layouts.ex:481
 #, elixir-autogen, elixir-format
 msgid "Manages people and sees every document."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:451
+#: lib/readout_web/components/layouts.ex:474
 #, elixir-autogen, elixir-format
 msgid "Member"
 msgstr ""
 
 #: lib/readout_web/audit_labels.ex:12
-#: lib/readout_web/components/layouts.ex:425
-#: lib/readout_web/components/layouts.ex:514
+#: lib/readout_web/components/layouts.ex:448
+#: lib/readout_web/components/layouts.ex:601
 #: lib/readout_web/live/command_palette.ex:271
 #: lib/readout_web/live/settings_live/members.ex:23
 #: lib/readout_web/live/settings_live/members.ex:29
@@ -652,7 +650,7 @@ msgid "Name"
 msgstr ""
 
 #: lib/readout_web/live/document_live/link_components.ex:158
-#: lib/readout_web/live/document_live/show.ex:214
+#: lib/readout_web/live/document_live/show.ex:220
 #: lib/readout_web/live/settings_live/members.ex:195
 #, elixir-autogen, elixir-format
 msgid "New link"
@@ -690,12 +688,13 @@ msgstr ""
 msgid "Nothing here yet"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:503
+#: lib/readout_web/components/layouts.ex:590
 #: lib/readout_web/live/document_live/link_components.ex:288
 #: lib/readout_web/live/notifications_component.ex:92
 #: lib/readout_web/live/notifications_component.ex:105
 #: lib/readout_web/live/notifications_component.ex:108
 #: lib/readout_web/live/settings_live/profile.ex:114
+#: lib/readout_web/live/tour.ex:80
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr ""
@@ -705,19 +704,19 @@ msgstr ""
 msgid "Notify me about my documents"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:452
+#: lib/readout_web/components/layouts.ex:475
 #, elixir-autogen, elixir-format
 msgid "Observer"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:501
+#: lib/readout_web/components/layouts.ex:588
 #, elixir-autogen, elixir-format
 msgid "Open command palette"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:449
+#: lib/readout_web/components/layouts.ex:472
 #: lib/readout_web/live/document_live/index.ex:133
-#: lib/readout_web/live/document_live/show.ex:428
+#: lib/readout_web/live/document_live/show.ex:434
 #, elixir-autogen, elixir-format
 msgid "Owner"
 msgstr ""
@@ -767,8 +766,8 @@ msgstr ""
 msgid "Preferences saved."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:264
-#: lib/readout_web/components/layouts.ex:414
+#: lib/readout_web/components/layouts.ex:273
+#: lib/readout_web/components/layouts.ex:437
 #: lib/readout_web/live/command_palette.ex:253
 #: lib/readout_web/live/settings_live/profile.ex:13
 #: lib/readout_web/live/settings_live/profile.ex:21
@@ -787,7 +786,7 @@ msgstr ""
 msgid "Reactivate"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:463
+#: lib/readout_web/components/layouts.ex:486
 #, elixir-autogen, elixir-format
 msgid "Read-only access to documents and analytics."
 msgstr ""
@@ -797,8 +796,8 @@ msgstr ""
 msgid "Readout is already set up. Please sign in."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:661
-#: lib/readout_web/components/layouts.ex:676
+#: lib/readout_web/components/layouts.ex:748
+#: lib/readout_web/components/layouts.ex:763
 #, elixir-autogen, elixir-format
 msgid "Reconnecting…"
 msgstr ""
@@ -842,7 +841,8 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:292
+#: lib/readout_web/components/layouts.ex:305
+#: lib/readout_web/live/tour.ex:89
 #, elixir-autogen, elixir-format
 msgid "Search and commands"
 msgstr ""
@@ -862,7 +862,7 @@ msgstr ""
 msgid "Search people"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:295
+#: lib/readout_web/components/layouts.ex:308
 #, elixir-autogen, elixir-format
 msgid "Search…"
 msgstr ""
@@ -877,9 +877,9 @@ msgstr ""
 msgid "Set up Readout"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:336
-#: lib/readout_web/components/layouts.ex:411
-#: lib/readout_web/components/layouts.ex:513
+#: lib/readout_web/components/layouts.ex:357
+#: lib/readout_web/components/layouts.ex:434
+#: lib/readout_web/components/layouts.ex:600
 #: lib/readout_web/live/settings_live/audit.ex:18
 #: lib/readout_web/live/settings_live/members.ex:22
 #: lib/readout_web/live/settings_live/profile.ex:12
@@ -897,11 +897,6 @@ msgstr ""
 #: lib/readout_web/live/settings_live/members.ex:272
 #, elixir-autogen, elixir-format
 msgid "Share this link with %{email}. Anyone with it can join as %{role}."
-msgstr ""
-
-#: lib/readout_web/components/layouts.ex:504
-#, elixir-autogen, elixir-format
-msgid "Show keyboard shortcuts"
 msgstr ""
 
 #: lib/readout_web/live/settings_live/workspace.ex:26
@@ -948,12 +943,12 @@ msgstr ""
 msgid "Someone"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:667
+#: lib/readout_web/components/layouts.ex:754
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:334
+#: lib/readout_web/live/document_live/show.ex:340
 #: lib/readout_web/live/settings_live/members.ex:107
 #, elixir-autogen, elixir-format
 msgid "Status"
@@ -964,8 +959,8 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:542
-#: lib/readout_web/live/command_palette.ex:340
+#: lib/readout_web/components/layouts.ex:629
+#: lib/readout_web/live/command_palette.ex:349
 #, elixir-autogen, elixir-format
 msgid "System theme"
 msgstr ""
@@ -986,7 +981,7 @@ msgstr ""
 msgid "The workspace needs at least one owner."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:533
+#: lib/readout_web/components/layouts.ex:620
 #: lib/readout_web/live/command_palette.ex:178
 #: lib/readout_web/live/command_palette.ex:222
 #: lib/readout_web/live/settings_live/profile.ex:101
@@ -1024,8 +1019,8 @@ msgstr ""
 msgid "Time zone"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:74
-#: lib/readout_web/components/layouts.ex:505
+#: lib/readout_web/components/layouts.ex:78
+#: lib/readout_web/components/layouts.ex:592
 #: lib/readout_web/live/command_palette.ex:317
 #, elixir-autogen, elixir-format
 msgid "Toggle sidebar"
@@ -1057,7 +1052,7 @@ msgstr ""
 msgid "Try another search or clear the filters."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:461
+#: lib/readout_web/components/layouts.ex:484
 #, elixir-autogen, elixir-format
 msgid "Uploads documents, shares links, sees their analytics."
 msgstr ""
@@ -1108,7 +1103,7 @@ msgid "Work email"
 msgstr ""
 
 #: lib/readout_web/audit_labels.ex:13
-#: lib/readout_web/components/layouts.ex:441
+#: lib/readout_web/components/layouts.ex:464
 #: lib/readout_web/document_labels.ex:55
 #: lib/readout_web/live/room_live/show.ex:282
 #: lib/readout_web/live/settings_live/workspace.ex:17
@@ -1127,7 +1122,7 @@ msgstr ""
 msgid "Workspace saved."
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:271
+#: lib/readout_web/components/layouts.ex:280
 #: lib/readout_web/live/command_palette.ex:290
 #, elixir-autogen, elixir-format
 msgid "Workspace settings"
@@ -1139,12 +1134,12 @@ msgid "You"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:443
-#: lib/readout_web/live/document_live/show.ex:700
-#: lib/readout_web/live/document_live/show.ex:740
-#: lib/readout_web/live/document_live/show.ex:753
-#: lib/readout_web/live/document_live/show.ex:763
-#: lib/readout_web/live/document_live/show.ex:786
-#: lib/readout_web/live/document_live/show.ex:801
+#: lib/readout_web/live/document_live/show.ex:706
+#: lib/readout_web/live/document_live/show.ex:746
+#: lib/readout_web/live/document_live/show.ex:759
+#: lib/readout_web/live/document_live/show.ex:769
+#: lib/readout_web/live/document_live/show.ex:792
+#: lib/readout_web/live/document_live/show.ex:807
 #: lib/readout_web/live/room_live/index.ex:149
 #: lib/readout_web/live/room_live/show.ex:416
 #: lib/readout_web/live/room_live/show.ex:423
@@ -1180,12 +1175,7 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:109
-#, elixir-autogen, elixir-format
-msgid "all shortcuts"
-msgstr ""
-
-#: lib/readout_web/live/command_palette.ex:350
+#: lib/readout_web/live/command_palette.ex:359
 #, elixir-autogen, elixir-format
 msgid "appearance mode switch"
 msgstr ""
@@ -1246,7 +1236,7 @@ msgstr ""
 msgid "settings preferences language time zone"
 msgstr ""
 
-#: lib/readout_web/live/command_palette.ex:334
+#: lib/readout_web/live/command_palette.ex:343
 #, elixir-autogen, elixir-format
 msgid "sign out"
 msgstr ""
@@ -1256,7 +1246,7 @@ msgstr ""
 msgid "someone"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:484
+#: lib/readout_web/components/layouts.ex:570
 #, elixir-autogen, elixir-format
 msgid "then"
 msgstr ""
@@ -1301,13 +1291,13 @@ msgid_plural "%{count} views this week"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/readout_web/live/document_live/show.ex:477
+#: lib/readout_web/live/document_live/show.ex:483
 #: lib/readout_web/live/room_live/show.ex:258
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:463
+#: lib/readout_web/live/document_live/show.ex:469
 #, elixir-autogen, elixir-format
 msgid "Add a person"
 msgstr ""
@@ -1317,20 +1307,20 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:126
+#: lib/readout_web/live/document_live/show.ex:132
 #, elixir-autogen, elixir-format
 msgid "Click to rename"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:315
+#: lib/readout_web/live/document_live/show.ex:321
 #, elixir-autogen, elixir-format
 msgid "Current"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:254
 #: lib/readout_web/live/document_live/index.ex:296
-#: lib/readout_web/live/document_live/show.ex:97
-#: lib/readout_web/live/document_live/show.ex:296
+#: lib/readout_web/live/document_live/show.ex:103
+#: lib/readout_web/live/document_live/show.ex:302
 #: lib/readout_web/live/room_live/show.ex:43
 #: lib/readout_web/live/room_live/show.ex:305
 #, elixir-autogen, elixir-format
@@ -1338,30 +1328,30 @@ msgid "Delete"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:240
-#: lib/readout_web/live/document_live/show.ex:288
+#: lib/readout_web/live/document_live/show.ex:294
 #, elixir-autogen, elixir-format
 msgid "Delete “%{title}”?"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:28
+#: lib/readout_web/live/document_live/analytics.ex:34
 #: lib/readout_web/live/document_live/link_components.ex:302
-#: lib/readout_web/live/document_live/show.ex:185
+#: lib/readout_web/live/document_live/show.ex:191
 #: lib/readout_web/live/room_live/show.ex:213
 #, elixir-autogen, elixir-format
 msgid "Document"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:69
+#: lib/readout_web/live/document_live/show.ex:75
 #, elixir-autogen, elixir-format
 msgid "Download PDF"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:356
+#: lib/readout_web/live/document_live/show.ex:362
 #, elixir-autogen, elixir-format
 msgid "Download original"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:80
+#: lib/readout_web/live/document_live/show.ex:86
 #, elixir-autogen, elixir-format
 msgid "Download original (%{format})"
 msgstr ""
@@ -1376,12 +1366,12 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:480
+#: lib/readout_web/live/document_live/show.ex:486
 #, elixir-autogen, elixir-format
 msgid "Editors manage links and versions. Viewers see the document and its analytics."
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:410
+#: lib/readout_web/live/document_live/show.ex:416
 #, elixir-autogen, elixir-format
 msgid "Everyone in the workspace can see it."
 msgstr ""
@@ -1391,7 +1381,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:319
+#: lib/readout_web/live/document_live/show.ex:325
 #, elixir-autogen, elixir-format
 msgid "File"
 msgstr ""
@@ -1407,21 +1397,21 @@ msgid "Grid"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:244
-#: lib/readout_web/live/document_live/show.ex:291
+#: lib/readout_web/live/document_live/show.ex:297
 #, elixir-autogen, elixir-format
 msgid "Its files and links stop working right away. Reading history is kept."
 msgstr ""
 
 #: lib/readout_web/audit_labels.ex:15
-#: lib/readout_web/live/document_live/analytics.ex:29
+#: lib/readout_web/live/document_live/analytics.ex:35
 #: lib/readout_web/live/document_live/index.ex:131
-#: lib/readout_web/live/document_live/show.ex:193
+#: lib/readout_web/live/document_live/show.ex:199
 #: lib/readout_web/live/room_live/show.ex:78
 #, elixir-autogen, elixir-format
 msgid "Links"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:376
+#: lib/readout_web/live/document_live/show.ex:382
 #, elixir-autogen, elixir-format
 msgid "Links you share are separate: anyone with a link sees what it allows."
 msgstr ""
@@ -1431,13 +1421,13 @@ msgstr ""
 msgid "List"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:62
+#: lib/readout_web/live/document_live/show.ex:68
 #: lib/readout_web/live/room_live/show.ex:33
 #, elixir-autogen, elixir-format
 msgid "More actions"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:46
+#: lib/readout_web/live/document_live/show.ex:52
 #, elixir-autogen, elixir-format
 msgid "New version"
 msgstr ""
@@ -1458,7 +1448,7 @@ msgstr ""
 msgid "No documents match"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:411
+#: lib/readout_web/live/document_live/show.ex:417
 #, elixir-autogen, elixir-format
 msgid "Only the owner, the people below and admins."
 msgstr ""
@@ -1471,26 +1461,26 @@ msgstr ""
 
 #: lib/readout_web/components/viewer_components.ex:82
 #: lib/readout_web/components/viewer_components.ex:88
-#: lib/readout_web/live/document_live/analytics.ex:475
+#: lib/readout_web/live/document_live/analytics.ex:481
 #, elixir-autogen, elixir-format
 msgid "Page %{number}"
 msgstr ""
 
 #: lib/readout_web/components/viewer_components.ex:45
-#: lib/readout_web/live/document_live/analytics.ex:287
-#: lib/readout_web/live/document_live/analytics.ex:357
+#: lib/readout_web/live/document_live/analytics.ex:293
+#: lib/readout_web/live/document_live/analytics.ex:363
 #: lib/readout_web/live/document_live/index.ex:128
-#: lib/readout_web/live/document_live/show.ex:327
+#: lib/readout_web/live/document_live/show.ex:333
 #, elixir-autogen, elixir-format
 msgid "Pages"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:419
+#: lib/readout_web/live/document_live/show.ex:425
 #, elixir-autogen, elixir-format
 msgid "People"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:261
+#: lib/readout_web/live/document_live/show.ex:267
 #, elixir-autogen, elixir-format
 msgid "Preparing pages… this usually takes a few seconds."
 msgstr ""
@@ -1525,13 +1515,13 @@ msgstr ""
 msgid "Recently updated"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:445
+#: lib/readout_web/live/document_live/show.ex:451
 #, elixir-autogen, elixir-format
 msgid "Remove %{name}"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:286
-#: lib/readout_web/live/document_live/show.ex:85
+#: lib/readout_web/live/document_live/show.ex:91
 #, elixir-autogen, elixir-format
 msgid "Rename"
 msgstr ""
@@ -1547,7 +1537,7 @@ msgstr ""
 msgid "Search titles and text"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:88
+#: lib/readout_web/live/document_live/show.ex:94
 #, elixir-autogen, elixir-format
 msgid "Share with people"
 msgstr ""
@@ -1557,8 +1547,8 @@ msgstr ""
 msgid "Something went wrong while processing the file."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:380
-#: lib/readout_web/live/document_live/show.ex:494
+#: lib/readout_web/live/document_live/analytics.ex:386
+#: lib/readout_web/live/document_live/show.ex:500
 #, elixir-autogen, elixir-format
 msgid "That document doesn't exist or you can't see it."
 msgstr ""
@@ -1603,12 +1593,12 @@ msgstr ""
 msgid "The server is missing a required tool (%{tool})."
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:243
+#: lib/readout_web/live/document_live/show.ex:249
 #, elixir-autogen, elixir-format
 msgid "This document couldn't be processed"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:592
+#: lib/readout_web/live/document_live/show.ex:598
 #, elixir-autogen, elixir-format
 msgid "This document is no longer available."
 msgstr ""
@@ -1619,7 +1609,7 @@ msgid "This file type isn't supported."
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:192
-#: lib/readout_web/live/document_live/show.ex:111
+#: lib/readout_web/live/document_live/show.ex:117
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr ""
@@ -1629,8 +1619,8 @@ msgstr ""
 msgid "Too many files at once."
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:252
-#: lib/readout_web/live/document_live/show.ex:352
+#: lib/readout_web/live/document_live/show.ex:258
+#: lib/readout_web/live/document_live/show.ex:358
 #, elixir-autogen, elixir-format
 msgid "Try again"
 msgstr ""
@@ -1642,7 +1632,7 @@ msgid "Try other words. Search looks in titles and in the text of every page."
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:139
-#: lib/readout_web/live/document_live/show.ex:148
+#: lib/readout_web/live/document_live/show.ex:154
 #, elixir-autogen, elixir-format
 msgid "Updated"
 msgstr ""
@@ -1652,8 +1642,10 @@ msgstr ""
 msgid "Upload"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:502
+#: lib/readout_web/components/layouts.ex:589
+#: lib/readout_web/help.ex:25
 #: lib/readout_web/live/document_live/index.ex:102
+#: lib/readout_web/live/tour.ex:52
 #, elixir-autogen, elixir-format
 msgid "Upload a document"
 msgstr ""
@@ -1663,12 +1655,12 @@ msgstr ""
 msgid "Upload document"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:331
+#: lib/readout_web/live/document_live/show.ex:337
 #, elixir-autogen, elixir-format
 msgid "Uploaded"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:328
+#: lib/readout_web/live/document_live/show.ex:334
 #, elixir-autogen, elixir-format
 msgid "Uploaded by"
 msgstr ""
@@ -1681,26 +1673,26 @@ msgstr ""
 
 #: lib/readout_web/controllers/analytics_export_controller.ex:66
 #: lib/readout_web/controllers/analytics_export_controller.ex:107
-#: lib/readout_web/live/document_live/show.ex:311
+#: lib/readout_web/live/document_live/show.ex:317
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:824
+#: lib/readout_web/live/document_live/show.ex:830
 #, elixir-autogen, elixir-format
 msgid "Version %{number} uploaded. Processing…"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:31
-#: lib/readout_web/live/document_live/show.ex:204
+#: lib/readout_web/live/document_live/analytics.ex:37
+#: lib/readout_web/live/document_live/show.ex:210
 #, elixir-autogen, elixir-format
 msgid "Versions"
 msgstr ""
 
 #: lib/readout_web/document_labels.ex:59
-#: lib/readout_web/live/document_live/analytics.ex:195
-#: lib/readout_web/live/document_live/analytics.ex:277
-#: lib/readout_web/live/document_live/analytics.ex:343
+#: lib/readout_web/live/document_live/analytics.ex:201
+#: lib/readout_web/live/document_live/analytics.ex:283
+#: lib/readout_web/live/document_live/analytics.ex:349
 #: lib/readout_web/live/room_live/show.ex:212
 #, elixir-autogen, elixir-format
 msgid "Viewer"
@@ -1711,13 +1703,13 @@ msgstr ""
 msgid "Views (7d)"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:380
+#: lib/readout_web/live/document_live/show.ex:386
 #, elixir-autogen, elixir-format
 msgid "Visibility"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:88
-#: lib/readout_web/live/document_live/show.ex:375
+#: lib/readout_web/live/document_live/show.ex:94
+#: lib/readout_web/live/document_live/show.ex:381
 #, elixir-autogen, elixir-format
 msgid "Who can see this"
 msgstr ""
@@ -1733,7 +1725,7 @@ msgid "new file pdf word powerpoint add"
 msgstr ""
 
 #: lib/readout_web/live/document_live/index.ex:435
-#: lib/readout_web/live/document_live/show.ex:797
+#: lib/readout_web/live/document_live/show.ex:803
 #, elixir-autogen, elixir-format
 msgid "“%{title}” was deleted."
 msgstr ""
@@ -1986,8 +1978,8 @@ msgstr ""
 
 #: lib/readout_web/controllers/analytics_export_controller.ex:60
 #: lib/readout_web/controllers/analytics_export_controller.ex:104
-#: lib/readout_web/live/document_live/analytics.ex:281
-#: lib/readout_web/live/document_live/analytics.ex:351
+#: lib/readout_web/live/document_live/analytics.ex:287
+#: lib/readout_web/live/document_live/analytics.ex:357
 #: lib/readout_web/live/document_live/link_components.ex:58
 #, elixir-autogen, elixir-format
 msgid "Link"
@@ -2003,7 +1995,7 @@ msgstr ""
 msgid "Link enabled"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:681
+#: lib/readout_web/live/document_live/show.ex:687
 #: lib/readout_web/live/room_live/show.ex:514
 #, elixir-autogen, elixir-format
 msgid "Link saved."
@@ -2015,7 +2007,7 @@ msgstr ""
 msgid "Link settings"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:682
+#: lib/readout_web/live/document_live/show.ex:688
 #: lib/readout_web/live/room_live/show.ex:515
 #, elixir-autogen, elixir-format
 msgid "Link “%{name}” created. Copy it from the list."
@@ -2107,7 +2099,7 @@ msgstr ""
 msgid "Set new password"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:37
+#: lib/readout_web/live/document_live/show.ex:43
 #: lib/readout_web/live/room_live/show.ex:29
 #, elixir-autogen, elixir-format
 msgid "Share"
@@ -2216,7 +2208,7 @@ msgstr ""
 msgid "Verification code"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:209
+#: lib/readout_web/live/document_live/analytics.ex:215
 #: lib/readout_web/live/document_live/link_components.ex:81
 #, elixir-autogen, elixir-format
 msgid "Verified email"
@@ -2237,7 +2229,7 @@ msgstr ""
 msgid "View document"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:186
+#: lib/readout_web/live/document_live/analytics.ex:192
 #: lib/readout_web/live/document_live/link_components.ex:249
 #, elixir-autogen, elixir-format
 msgid "Viewers"
@@ -2254,9 +2246,9 @@ msgid "Viewers enter their email before reading."
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:42
-#: lib/readout_web/live/document_live/analytics.ex:71
-#: lib/readout_web/live/document_live/analytics.ex:122
-#: lib/readout_web/live/document_live/analytics.ex:218
+#: lib/readout_web/live/document_live/analytics.ex:77
+#: lib/readout_web/live/document_live/analytics.ex:128
+#: lib/readout_web/live/document_live/analytics.ex:224
 #: lib/readout_web/live/document_live/link_components.ex:117
 #: lib/readout_web/live/room_live/show.ex:167
 #, elixir-autogen, elixir-format
@@ -2315,8 +2307,8 @@ msgid "e.g. Client X, Investors"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:106
-#: lib/readout_web/live/document_live/analytics.ex:447
-#: lib/readout_web/live/document_live/analytics.ex:589
+#: lib/readout_web/live/document_live/analytics.ex:453
+#: lib/readout_web/live/document_live/analytics.ex:595
 #: lib/readout_web/live/room_live/show.ex:194
 #, elixir-autogen, elixir-format
 msgid "%{count} visit"
@@ -2329,7 +2321,7 @@ msgstr[1] ""
 msgid "%{pages}/%{count} pages"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:288
+#: lib/readout_web/live/document_live/analytics.ex:294
 #, elixir-autogen, elixir-format
 msgid "%{seen} of %{count}"
 msgstr ""
@@ -2340,13 +2332,13 @@ msgid "%{viewer} opened «%{title}»"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:27
-#: lib/readout_web/live/document_live/analytics.ex:604
+#: lib/readout_web/live/document_live/analytics.ex:610
 #, elixir-autogen, elixir-format
 msgid "30 days"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:26
-#: lib/readout_web/live/document_live/analytics.ex:604
+#: lib/readout_web/live/document_live/analytics.ex:610
 #, elixir-autogen, elixir-format
 msgid "7 days"
 msgstr ""
@@ -2357,57 +2349,57 @@ msgid "Activity"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:28
-#: lib/readout_web/live/document_live/analytics.ex:604
+#: lib/readout_web/live/document_live/analytics.ex:610
 #, elixir-autogen, elixir-format
 msgid "All time"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:53
+#: lib/readout_web/live/document_live/analytics.ex:59
 #, elixir-autogen, elixir-format
 msgid "All versions"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:392
+#: lib/readout_web/live/document_live/analytics.ex:398
 #, elixir-autogen, elixir-format
 msgid "Analytics · %{title}"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:267
-#: lib/readout_web/live/document_live/analytics.ex:631
+#: lib/readout_web/live/document_live/analytics.ex:637
 #: lib/readout_web/live/room_live/show.ex:568
 #, elixir-autogen, elixir-format
 msgid "Anonymous"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:268
-#: lib/readout_web/live/document_live/analytics.ex:632
+#: lib/readout_web/live/document_live/analytics.ex:638
 #: lib/readout_web/live/room_live/show.ex:569
 #, elixir-autogen, elixir-format
 msgid "Anonymous · %{place}"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:162
+#: lib/readout_web/live/document_live/analytics.ex:168
 #, elixir-autogen, elixir-format
 msgid "Average per visit, v%{n}. Faded pages were seen by fewer than half of readers."
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:56
-#: lib/readout_web/live/document_live/analytics.ex:140
+#: lib/readout_web/live/document_live/analytics.ex:146
 #, elixir-autogen, elixir-format
 msgid "Average time"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:178
+#: lib/readout_web/live/document_live/analytics.ex:184
 #, elixir-autogen, elixir-format
 msgid "By link"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:148
+#: lib/readout_web/live/document_live/analytics.ex:154
 #, elixir-autogen, elixir-format
 msgid "Completion"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:283
+#: lib/readout_web/live/document_live/analytics.ex:289
 #, elixir-autogen, elixir-format
 msgid "IP"
 msgstr ""
@@ -2417,19 +2409,19 @@ msgstr ""
 msgid "IP geolocation by DB-IP"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:225
+#: lib/readout_web/live/document_live/analytics.ex:231
 #, elixir-autogen, elixir-format
 msgid "Last seen"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:153
-#: lib/readout_web/live/document_live/analytics.ex:347
+#: lib/readout_web/live/document_live/analytics.ex:353
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr ""
 
 #: lib/readout_web/controllers/analytics_export_controller.ex:65
-#: lib/readout_web/live/document_live/analytics.ex:282
+#: lib/readout_web/live/document_live/analytics.ex:288
 #, elixir-autogen, elixir-format
 msgid "Location"
 msgstr ""
@@ -2444,7 +2436,7 @@ msgstr ""
 msgid "Most read"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:180
+#: lib/readout_web/live/document_live/analytics.ex:186
 #, elixir-autogen, elixir-format
 msgid "No links yet."
 msgstr ""
@@ -2454,22 +2446,22 @@ msgstr ""
 msgid "No one is reading right now."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:90
+#: lib/readout_web/live/document_live/analytics.ex:96
 #, elixir-autogen, elixir-format
 msgid "No one is reading right now. New readers appear here instantly."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:298
+#: lib/readout_web/live/document_live/analytics.ex:304
 #, elixir-autogen, elixir-format
 msgid "No pages recorded."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:171
+#: lib/readout_web/live/document_live/analytics.ex:177
 #, elixir-autogen, elixir-format
 msgid "No reading data yet"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:229
+#: lib/readout_web/live/document_live/analytics.ex:235
 #, elixir-autogen, elixir-format
 msgid "No viewers yet"
 msgstr ""
@@ -2479,106 +2471,106 @@ msgstr ""
 msgid "No visits in this period."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:364
+#: lib/readout_web/live/document_live/analytics.ex:370
 #: lib/readout_web/live/room_live/show.ex:222
 #, elixir-autogen, elixir-format
 msgid "No visits yet"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:295
+#: lib/readout_web/live/document_live/analytics.ex:301
 #, elixir-autogen, elixir-format
 msgid "Page by page, in reading order"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:222
+#: lib/readout_web/live/document_live/analytics.ex:228
 #, elixir-autogen, elixir-format
 msgid "Read"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:62
 #: lib/readout_web/live/analytics_live.ex:70
-#: lib/readout_web/live/document_live/analytics.ex:85
+#: lib/readout_web/live/document_live/analytics.ex:91
 #, elixir-autogen, elixir-format
 msgid "Reading now"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:235
+#: lib/readout_web/live/document_live/analytics.ex:241
 #: lib/readout_web/live/room_live/show.ex:203
 #, elixir-autogen, elixir-format
 msgid "Recent visits"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:175
+#: lib/readout_web/live/document_live/analytics.ex:181
 #, elixir-autogen, elixir-format
 msgid "Seconds per page"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:172
+#: lib/readout_web/live/document_live/analytics.ex:178
 #, elixir-autogen, elixir-format
 msgid "Share a link: time per page appears as people read."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:166
+#: lib/readout_web/live/document_live/analytics.ex:172
 #, elixir-autogen, elixir-format
 msgid "Shown once a version is ready."
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:219
-#: lib/readout_web/live/document_live/analytics.ex:286
-#: lib/readout_web/live/document_live/analytics.ex:354
+#: lib/readout_web/live/document_live/analytics.ex:225
+#: lib/readout_web/live/document_live/analytics.ex:292
+#: lib/readout_web/live/document_live/analytics.ex:360
 #: lib/readout_web/live/room_live/show.ex:216
 #, elixir-autogen, elixir-format
 msgid "Time"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:77
-#: lib/readout_web/live/document_live/analytics.ex:158
+#: lib/readout_web/live/document_live/analytics.ex:83
+#: lib/readout_web/live/document_live/analytics.ex:164
 #, elixir-autogen, elixir-format
 msgid "Time per page"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:49
-#: lib/readout_web/live/document_live/analytics.ex:132
+#: lib/readout_web/live/document_live/analytics.ex:138
 #: lib/readout_web/live/room_live/show.ex:173
 #, elixir-autogen, elixir-format
 msgid "Unique viewers"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:279
+#: lib/readout_web/live/document_live/analytics.ex:285
 #, elixir-autogen, elixir-format
 msgid "Verified"
 msgstr ""
 
 #: lib/readout_web/controllers/analytics_export_controller.ex:57
 #: lib/readout_web/controllers/analytics_export_controller.ex:102
-#: lib/readout_web/live/document_live/analytics.ex:272
+#: lib/readout_web/live/document_live/analytics.ex:278
 #, elixir-autogen, elixir-format
 msgid "Visit"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:360
+#: lib/readout_web/live/document_live/analytics.ex:366
 #: lib/readout_web/live/room_live/show.ex:219
 #, elixir-autogen, elixir-format
 msgid "When"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:306
+#: lib/readout_web/live/document_live/analytics.ex:312
 #, elixir-autogen, elixir-format
 msgid "p. %{n}"
 msgstr ""
 
 #: lib/readout_web/live/analytics_live.ex:86
-#: lib/readout_web/live/document_live/analytics.ex:110
+#: lib/readout_web/live/document_live/analytics.ex:116
 #, elixir-autogen, elixir-format
 msgid "p. %{page}/%{count}"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:474
+#: lib/readout_web/live/document_live/analytics.ex:480
 #, elixir-autogen, elixir-format
 msgid "reached"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:150
+#: lib/readout_web/live/document_live/analytics.ex:156
 #, elixir-autogen, elixir-format
 msgid "read to the last page"
 msgstr ""
@@ -2588,12 +2580,12 @@ msgstr ""
 msgid "via «%{link}»"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:607
+#: lib/readout_web/live/document_live/analytics.ex:613
 #, elixir-autogen, elixir-format
 msgid "vs previous 30 days"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:606
+#: lib/readout_web/live/document_live/analytics.ex:612
 #, elixir-autogen, elixir-format
 msgid "vs previous 7 days"
 msgstr ""
@@ -2608,12 +2600,12 @@ msgstr ""
 msgid "Follow or mute any document with the bell on its page."
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:53
+#: lib/readout_web/live/document_live/show.ex:59
 #, elixir-autogen, elixir-format
 msgid "Notifications on: click to stop"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:54
+#: lib/readout_web/live/document_live/show.ex:60
 #, elixir-autogen, elixir-format
 msgid "Notify me about this document"
 msgstr ""
@@ -2623,7 +2615,7 @@ msgstr ""
 msgid "Someone in %{place}"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:638
+#: lib/readout_web/live/document_live/show.ex:644
 #, elixir-autogen, elixir-format
 msgid "You won't get notifications for this document."
 msgstr ""
@@ -2673,7 +2665,7 @@ msgstr ""
 msgid "Version %{n} of «%{title}» is ready"
 msgstr ""
 
-#: lib/readout_web/live/document_live/show.ex:639
+#: lib/readout_web/live/document_live/show.ex:645
 #, elixir-autogen, elixir-format
 msgid "You'll be notified in Readout when someone reads this document."
 msgstr ""
@@ -2811,8 +2803,8 @@ msgstr ""
 msgid "Remove from room"
 msgstr ""
 
-#: lib/readout_web/components/layouts.ex:320
-#: lib/readout_web/components/layouts.ex:511
+#: lib/readout_web/components/layouts.ex:338
+#: lib/readout_web/components/layouts.ex:598
 #: lib/readout_web/live/command_palette.ex:236
 #: lib/readout_web/live/room_live/index.ex:13
 #: lib/readout_web/live/room_live/index.ex:28
@@ -2999,7 +2991,7 @@ msgstr ""
 msgid "Browser"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:66
+#: lib/readout_web/live/document_live/analytics.ex:72
 #, elixir-autogen, elixir-format
 msgid "CSV, with the filters above"
 msgstr ""
@@ -3025,7 +3017,7 @@ msgstr ""
 msgid "Ended"
 msgstr ""
 
-#: lib/readout_web/live/document_live/analytics.ex:64
+#: lib/readout_web/live/document_live/analytics.ex:70
 #, elixir-autogen, elixir-format
 msgid "Export"
 msgstr ""
@@ -3120,4 +3112,259 @@ msgstr ""
 #: lib/readout_web/live/setup_live.ex:41
 #, elixir-autogen, elixir-format
 msgid "To create the owner account, set SETUP_TOKEN (or ADMIN_NETWORKS) on the server and restart Readout."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:215
+#, elixir-autogen, elixir-format
+msgid "%{current} of %{total}"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:515
+#, elixir-autogen, elixir-format
+msgid "A one-minute walk through the essentials."
+msgstr ""
+
+#: lib/readout_web/help.ex:87
+#, elixir-autogen, elixir-format
+msgid "A restricted room is visible only to you and the admins; a workspace room to everyone on the team."
+msgstr ""
+
+#: lib/readout_web/help.ex:81
+#, elixir-autogen, elixir-format
+msgid "Add documents and put them in the order you want people to read them."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:73
+#, elixir-autogen, elixir-format
+msgid "Analytics shows who opened each link, how long they spent on every page, and when they came back."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:241
+#, elixir-autogen, elixir-format
+msgid "Back"
+msgstr ""
+
+#: lib/readout_web/help.ex:46
+#, elixir-autogen, elixir-format
+msgid "Choose what viewers need: an email, a password, an expiry date, permission to download, or a watermark."
+msgstr ""
+
+#: lib/readout_web/help.ex:49
+#, elixir-autogen, elixir-format
+msgid "Copy the link and send it. You can change it or turn it off at any time, and it stops working right away."
+msgstr ""
+
+#: lib/readout_web/help.ex:54
+#, elixir-autogen, elixir-format
+msgid "Create one link per recipient: analytics then tell you exactly who read what."
+msgstr ""
+
+#: lib/readout_web/help.ex:65
+#, elixir-autogen, elixir-format
+msgid "Each visit shows who it was (when the link asks for an email), when they read, and how long they spent on each page."
+msgstr ""
+
+#: lib/readout_web/help.ex:97
+#, elixir-autogen, elixir-format
+msgid "Enter their email and choose a role: members upload and share, observers only read, admins also manage people."
+msgstr ""
+
+#: lib/readout_web/help.ex:43
+#, elixir-autogen, elixir-format
+msgid "Give the link a name (like the person or company it's for) so you can tell visits apart."
+msgstr ""
+
+#: lib/readout_web/help.ex:78
+#, elixir-autogen, elixir-format
+msgid "Go to Rooms and press New room. Give it a name, like the deal or the meeting."
+msgstr ""
+
+#: lib/readout_web/help.ex:96
+#, elixir-autogen, elixir-format
+msgid "Go to Settings, then Members, and press Invite people."
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:108
+#: lib/readout_web/components/layouts.ex:501
+#, elixir-autogen, elixir-format
+msgid "Help"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:283
+#: lib/readout_web/components/layouts.ex:591
+#: lib/readout_web/live/command_palette.ex:325
+#, elixir-autogen, elixir-format
+msgid "Help and shortcuts"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:109
+#, elixir-autogen, elixir-format
+msgid "Help is always here"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:525
+#, elixir-autogen, elixir-format
+msgid "How to"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:102
+#, elixir-autogen, elixir-format
+msgid "Invite people by email and pick their role: members upload and share, observers only read, admins also manage people."
+msgstr ""
+
+#: lib/readout_web/help.ex:94
+#, elixir-autogen, elixir-format
+msgid "Invite someone"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:100
+#, elixir-autogen, elixir-format
+msgid "Invite your team"
+msgstr ""
+
+#: lib/readout_web/help.ex:76
+#, elixir-autogen, elixir-format
+msgid "Manage a room"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:250
+#, elixir-autogen, elixir-format
+msgid "Next"
+msgstr ""
+
+#: lib/readout_web/help.ex:27
+#, elixir-autogen, elixir-format
+msgid "On Documents, press Upload, or drop files anywhere on the page."
+msgstr ""
+
+#: lib/readout_web/help.ex:62
+#, elixir-autogen, elixir-format
+msgid "Open Analytics in the sidebar for all your documents, or open a document and choose its Analytics tab."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:64
+#, elixir-autogen, elixir-format
+msgid "Open a document and press Share. Each link can ask for an email or a password, expire, or allow downloads, and you can turn it off at any time."
+msgstr ""
+
+#: lib/readout_web/help.ex:42
+#, elixir-autogen, elixir-format
+msgid "Open the document and press Share."
+msgstr ""
+
+#: lib/readout_web/help.ex:28
+#, elixir-autogen, elixir-format
+msgid "PDF, Word, PowerPoint, Excel, CSV and OpenDocument files work. Readout turns each one into pages that open in any browser."
+msgstr ""
+
+#: lib/readout_web/help.ex:104
+#, elixir-autogen, elixir-format
+msgid "Pending invitations can be renewed or revoked from the same page."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:111
+#, elixir-autogen, elixir-format
+msgid "Press ? or this button for short how-tos, the keyboard shortcuts and this tour again."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:91
+#, elixir-autogen, elixir-format
+msgid "Press Ctrl+K (⌘K on a Mac) to find a document, jump to any page or run an action without the mouse."
+msgstr ""
+
+#: lib/readout_web/help.ex:35
+#, elixir-autogen, elixir-format
+msgid "Press U anywhere to upload."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:54
+#, elixir-autogen, elixir-format
+msgid "Press Upload or drop files anywhere on the page: PDF, Word, PowerPoint, Excel or CSV. Readout turns them into pages that open in any browser."
+msgstr ""
+
+#: lib/readout_web/help.ex:60
+#, elixir-autogen, elixir-format
+msgid "See who read it"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:71
+#, elixir-autogen, elixir-format
+msgid "See who read what"
+msgstr ""
+
+#: lib/readout_web/help.ex:100
+#, elixir-autogen, elixir-format
+msgid "Send them the invitation link. They choose their name and password, and are in."
+msgstr ""
+
+#: lib/readout_web/help.ex:40
+#, elixir-autogen, elixir-format
+msgid "Share a document"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:62
+#, elixir-autogen, elixir-format
+msgid "Share it with a link"
+msgstr ""
+
+#: lib/readout_web/help.ex:82
+#, elixir-autogen, elixir-format
+msgid "Share the room with one link, with the same options as a document link. Its Analytics tab shows visits across all its documents."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:231
+#, elixir-autogen, elixir-format
+msgid "Skip tour"
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:286
+#: lib/readout_web/components/layouts.ex:513
+#: lib/readout_web/live/command_palette.ex:334
+#, elixir-autogen, elixir-format
+msgid "Take the tour again"
+msgstr ""
+
+#: lib/readout_web/help.ex:68
+#, elixir-autogen, elixir-format
+msgid "The bell in the sidebar tells you when someone opens your link or finishes reading."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:82
+#, elixir-autogen, elixir-format
+msgid "The bell tells you when someone opens your link or finishes reading, and when a new version is ready."
+msgstr ""
+
+#: lib/readout_web/components/layouts.ex:540
+#, elixir-autogen, elixir-format
+msgid "This page"
+msgstr ""
+
+#: lib/readout_web/help.ex:31
+#, elixir-autogen, elixir-format
+msgid "To update a document, open it and upload a new version: existing links show the new version, and the old ones stay in the history."
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:41
+#, elixir-autogen, elixir-format
+msgid "Welcome to Readout"
+msgstr ""
+
+#: lib/readout_web/live/tour.ex:43
+#, elixir-autogen, elixir-format
+msgid "Your documents and rooms live here. A room bundles several documents behind one link."
+msgstr ""
+
+#: lib/readout_web/live/command_palette.ex:109
+#, elixir-autogen, elixir-format
+msgid "help"
+msgstr ""
+
+#: lib/readout_web/live/command_palette.ex:326
+#, elixir-autogen, elixir-format
+msgid "how to guide keyboard shortcuts support"
+msgstr ""
+
+#: lib/readout_web/live/command_palette.ex:335
+#, elixir-autogen, elixir-format
+msgid "walkthrough introduction help getting started"
 msgstr ""
