@@ -10,7 +10,7 @@ defmodule ReadoutWeb.CommandPalette do
   use ReadoutWeb, :live_component
 
   alias Phoenix.LiveView.ColocatedHook
-  alias Readout.Policy
+  alias Readout.{Policy, Workspace}
 
   @impl true
   def mount(socket) do
@@ -20,7 +20,17 @@ defmodule ReadoutWeb.CommandPalette do
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)
-    {:ok, assign(socket, :groups, results(socket.assigns.current_scope, socket.assigns.query))}
+
+    {:ok,
+     assign(
+       socket,
+       :groups,
+       results(
+         socket.assigns.current_scope,
+         socket.assigns.query,
+         socket.assigns.workspace_switch?
+       )
+     )}
   end
 
   @impl true
@@ -28,14 +38,20 @@ defmodule ReadoutWeb.CommandPalette do
     {:noreply,
      socket
      |> assign(query: query)
-     |> assign(:groups, results(socket.assigns.current_scope, query))}
+     |> assign(
+       :groups,
+       results(socket.assigns.current_scope, query, socket.assigns.workspace_switch?)
+     )}
   end
 
   def handle_event("reset", _params, socket) do
     {:noreply,
      socket
      |> assign(query: "")
-     |> assign(:groups, results(socket.assigns.current_scope, ""))}
+     |> assign(
+       :groups,
+       results(socket.assigns.current_scope, "", socket.assigns.workspace_switch?)
+     )}
   end
 
   @impl true
@@ -153,10 +169,13 @@ defmodule ReadoutWeb.CommandPalette do
   ## Commands
 
   @doc false
-  def results(scope, query) do
+  def results(scope, query),
+    do: results(scope, query, scope && Workspace.list_available(scope) != [])
+
+  defp results(scope, query, workspace_switch?) do
     terms = query |> normalize() |> String.split(" ", trim: true)
 
-    (document_commands(scope, query) ++ commands(scope))
+    (document_commands(scope, query) ++ commands(scope, workspace_switch?))
     |> Enum.filter(fn command ->
       # Documents are already matched by the server-side search.
       command.group == gettext("Documents") or
@@ -214,9 +233,9 @@ defmodule ReadoutWeb.CommandPalette do
     end
   end
 
-  defp commands(nil), do: []
+  defp commands(nil, _workspace_switch?), do: []
 
-  defp commands(scope) do
+  defp commands(scope, workspace_switch?) do
     go = gettext("Go to")
     actions = gettext("Actions")
     theme = gettext("Theme")
@@ -310,6 +329,15 @@ defmodule ReadoutWeb.CommandPalette do
           icon: "hero-arrow-up-tray",
           keys: ["U"],
           action: {:js, JS.dispatch("readout:pick-file")}
+        },
+      workspace_switch? &&
+        %{
+          id: "switch-workspace",
+          group: actions,
+          label: gettext("Switch workspace…"),
+          icon: "hero-building-office-2",
+          keys: ["G", "W"],
+          action: {:js, Layouts.open_workspace_menu()}
         },
       %{
         id: "toggle-sidebar",

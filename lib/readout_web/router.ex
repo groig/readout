@@ -86,6 +86,8 @@ defmodule ReadoutWeb.Router do
       live "/settings/workspace", SettingsLive.Workspace, :edit
     end
 
+    post "/workspaces/:id/switch", WorkspaceSessionController, :update
+
     get "/settings", PageController, :settings
 
     get "/documents/:id/v/:version_id/pages/:number/:width", DocumentFileController, :page

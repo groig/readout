@@ -7,8 +7,9 @@ defmodule ReadoutWeb.Shell do
 
   alias Readout.{Accounts, Workspace}
   alias Readout.Accounts.Scope
+  alias ReadoutWeb.UserAuth
 
-  def on_mount(:default, _params, _session, socket) do
+  def on_mount(:default, _params, session, socket) do
     scope = socket.assigns[:current_scope]
 
     # Signed-in pages hear about documents (the upload tray and the documents
@@ -17,6 +18,10 @@ defmodule ReadoutWeb.Shell do
       Readout.Documents.subscribe(scope)
       Readout.Notifications.subscribe(scope)
       Workspace.subscribe(scope.workspace.id)
+    end
+
+    if connected?(socket) and is_binary(session["user_token"]) do
+      UserAuth.subscribe_workspace_switch(session["user_token"])
     end
 
     {:cont,
@@ -61,6 +66,12 @@ defmodule ReadoutWeb.Shell do
       {:ok, scope} -> {:halt, Phoenix.Component.assign(socket, :current_scope, scope)}
       {:error, :unauthorized} -> {:halt, redirect(socket, to: "/documents")}
     end
+  end
+
+  defp handle_info({:workspace_switched, id}, socket) do
+    if Scope.workspace_id(socket.assigns.current_scope) == id,
+      do: {:halt, socket},
+      else: {:halt, redirect(socket, to: "/documents")}
   end
 
   defp handle_info(_message, socket), do: {:cont, socket}

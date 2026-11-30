@@ -14,7 +14,7 @@ defmodule ReadoutWeb.Layouts do
 
   alias Phoenix.LiveView.ColocatedHook
   alias Readout.Accounts.{Scope, User}
-  alias Readout.Policy
+  alias Readout.{Policy, Workspace}
 
   embed_templates "layouts/*"
 
@@ -57,9 +57,12 @@ defmodule ReadoutWeb.Layouts do
   slot :inner_block, required: true
 
   def app(assigns) do
+    workspaces = Workspace.list_available(assigns.current_scope)
+    assigns = assign(assigns, :workspaces, workspaces)
+
     ~H"""
     <div id="app-shell" phx-hook=".Shortcuts" class="min-h-dvh">
-      <.sidebar current_scope={@current_scope} active={@active} />
+      <.sidebar current_scope={@current_scope} active={@active} workspaces={@workspaces} />
 
       <div
         class="fixed inset-0 z-30 hidden bg-black/30 backdrop-blur-[1px] max-md:[[data-mobile-nav]_&]:block"
@@ -128,6 +131,7 @@ defmodule ReadoutWeb.Layouts do
         module={ReadoutWeb.CommandPalette}
         id="command-palette"
         current_scope={@current_scope}
+        workspace_switch?={@workspaces != []}
       />
       <.live_component
         :if={Policy.can?(@current_scope, :upload_document, :workspace)}
@@ -145,6 +149,16 @@ defmodule ReadoutWeb.Layouts do
       />
       <.help_sheet current_scope={@current_scope} topic={ReadoutWeb.Help.topic(@help, @active)} />
       <.live_component module={ReadoutWeb.Tour} id="tour" current_scope={@current_scope} />
+
+      <button
+        :if={@workspaces != []}
+        id="workspace-switcher-shortcut"
+        class="hidden"
+        type="button"
+        data-shortcut="g w"
+        tabindex="-1"
+        phx-click={open_workspace_menu()}
+      />
 
       <%!-- Invisible shortcut targets for navigation (see the .Shortcuts hook). --%>
       <.link navigate={~p"/documents"} data-shortcut="g d" class="hidden" tabindex="-1"></.link>
@@ -231,14 +245,21 @@ defmodule ReadoutWeb.Layouts do
     """
   end
 
+  @doc false
+  def open_workspace_menu do
+    JS.dispatch("readout:open-mobile-nav")
+    |> JS.dispatch("readout:dropdown-focus", to: "#workspace-menu")
+  end
+
   attr :current_scope, :map, required: true
   attr :active, :atom, default: nil
+  attr :workspaces, :list, required: true
 
   defp sidebar(assigns) do
     assigns =
       assign(assigns,
         user: assigns.current_scope.user,
-        workspace: assigns.current_scope.workspace || %Readout.Workspace.Settings{}
+        workspace: assigns.current_scope.workspace
       )
 
     ~H"""
@@ -252,15 +273,23 @@ defmodule ReadoutWeb.Layouts do
       ]}
     >
       <div class="flex h-(--topbar-height) shrink-0 items-center px-2.5">
-        <.dropdown id="workspace-menu" align="start" class="w-full" menu_class="w-56">
+        <.dropdown
+          id="workspace-menu"
+          align="start"
+          class="w-full"
+          menu_class="w-60 max-h-[min(65dvh,25rem)] overflow-y-auto"
+          keyboard
+        >
           <:trigger>
             <button
+              id="workspace-switcher-trigger"
               type="button"
-              class="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left transition-colors hover:bg-hover active:bg-active"
+              aria-label={gettext("Switch workspace…")}
+              class="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-(--duration-fast) hover:bg-hover active:bg-active"
             >
               <.logo class="size-5.5 shrink-0" />
               <span class="truncate text-sm font-semibold text-fg sidebar-collapsed:md:hidden">
-                {@workspace.name}
+                {(@workspace && @workspace.name) || gettext("Readout")}
               </span>
               <.icon
                 name="hero-chevron-up-down-micro"
@@ -268,7 +297,24 @@ defmodule ReadoutWeb.Layouts do
               />
             </button>
           </:trigger>
-          <:item label>{@user.email}</:item>
+          <:item :if={@workspaces != []} label>{gettext("Workspaces")}</:item>
+          <:item
+            :for={workspace <- @workspaces}
+            id={"switch-workspace-#{workspace.id}"}
+            icon={
+              if(Scope.workspace_id(@current_scope) == workspace.id,
+                do: "hero-check-mini",
+                else: "hero-building-office-2-mini"
+              )
+            }
+            href={~p"/workspaces/#{workspace.id}/switch"}
+            method="post"
+            current={Scope.workspace_id(@current_scope) == workspace.id}
+          >
+            <span class="block max-w-44 truncate" title={workspace.name}>{workspace.name}</span>
+          </:item>
+          <:item :if={@workspaces != []} separator />
+          <:item label><span class="block truncate" title={@user.email}>{@user.email}</span></:item>
           <:item icon="hero-user-circle-mini" navigate={~p"/settings/profile"}>
             {gettext("Profile")}
           </:item>
@@ -601,7 +647,8 @@ defmodule ReadoutWeb.Layouts do
          {gettext("Rooms"), ["G", "R"]},
          {gettext("Analytics"), ["G", "A"]},
          {gettext("Settings"), ["G", "S"]},
-         {gettext("Members"), ["G", "M"]}
+         {gettext("Members"), ["G", "M"]},
+         {gettext("Switch workspace…"), ["G", "W"]}
        ]}
     ]
   end

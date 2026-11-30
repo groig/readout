@@ -849,25 +849,46 @@ defmodule Readout.Accounts do
     token
   end
 
+  @doc "Updates the sign-in preference for the workspace the caller entered."
+  def remember_workspace(%Scope{user: user} = scope) do
+    with :ok <- Policy.authorize(scope, :access_workspace, :workspace) do
+      workspace_id = Scope.workspace_id(scope)
+
+      from(u in User,
+        where:
+          u.id == ^user.id and
+            fragment("? IS DISTINCT FROM ?", u.last_workspace_id, type(^workspace_id, :binary_id))
+      )
+      |> Repo.update_all(set: [last_workspace_id: workspace_id])
+
+      :ok
+    end
+  end
+
   @doc "Selects an available workspace for this session and remembers it for the next sign-in."
   def switch_workspace(%Scope{user: user} = scope, workspace_id, token) do
-    with :ok <- Policy.authorize(scope, :access_workspace, :workspace),
-         {:ok, selected} <- Workspace.select(scope, workspace_id) do
-      Repo.transact(fn ->
-        query =
-          from t in UserToken,
-            where: t.token == ^token and t.user_id == ^user.id and t.context == "session"
+    Repo.transact(fn ->
+      # Membership removal and account deactivation take the same user lock.
+      user = Repo.one(from u in User, where: u.id == ^user.id, lock: "FOR UPDATE")
 
-        with {1, _} <- Repo.update_all(query, set: [workspace_id: workspace_id]),
-             {:ok, user} <-
-               user |> Ecto.Changeset.change(last_workspace_id: workspace_id) |> Repo.update() do
-          {:ok, %{selected | user: user}}
-        else
-          {0, _} -> {:error, :unauthorized}
-          error -> error
-        end
-      end)
-    end
+      with %User{} <- user || {:error, :unauthorized},
+           {:ok, selected} <- Workspace.select(%{scope | user: user}, workspace_id),
+           :ok <- Policy.authorize(selected, :access_workspace, :workspace),
+           {1, _} <- pin_workspace(user, workspace_id, token),
+           :ok <- remember_workspace(selected) do
+        {:ok, selected}
+      else
+        {0, _} -> {:error, :unauthorized}
+        error -> error
+      end
+    end)
+  end
+
+  defp pin_workspace(user, workspace_id, token) do
+    from(t in UserToken,
+      where: t.token == ^token and t.user_id == ^user.id and t.context == "session"
+    )
+    |> Repo.update_all(set: [workspace_id: workspace_id])
   end
 
   @doc """

@@ -171,6 +171,7 @@ defmodule ReadoutWeb.OverlayComponents do
   attr :align, :string, default: "end", values: ~w(start end)
   attr :class, :any, default: nil
   attr :menu_class, :any, default: nil
+  attr :keyboard, :boolean, default: false
   slot :trigger, required: true
 
   # Item keys: icon, danger, separator, label (a non-interactive heading),
@@ -182,6 +183,7 @@ defmodule ReadoutWeb.OverlayComponents do
     ~H"""
     <div
       id={@id}
+      phx-hook={if(@keyboard, do: "ReadoutWeb.OverlayComponents.DropdownKeys")}
       class={["relative inline-flex", @class]}
       phx-click-away={close_dropdown(@id)}
       phx-window-keydown={close_dropdown(@id)}
@@ -191,16 +193,16 @@ defmodule ReadoutWeb.OverlayComponents do
         phx-click={toggle_dropdown(@id)}
         aria-haspopup="menu"
         aria-controls={"#{@id}-menu"}
-        class="inline-flex"
+        data-dropdown-trigger
+        class="inline-flex min-w-0"
       >
         {render_slot(@trigger)}
       </div>
       <div
         id={"#{@id}-menu"}
         role="menu"
-        hidden
         class={[
-          "absolute top-full z-50 mt-1 min-w-48 origin-top rounded-lg border border-border bg-raised p-1 shadow-lg",
+          "absolute top-full z-50 mt-1 hidden min-w-48 origin-top rounded-lg border border-border bg-raised p-1 shadow-lg",
           if(@align == "end", do: "right-0 origin-top-right", else: "left-0 origin-top-left"),
           @menu_class
         ]}
@@ -215,7 +217,9 @@ defmodule ReadoutWeb.OverlayComponents do
               </div>
             <% item[:navigate] || item[:patch] || item[:href] -> %>
               <.link
+                id={item[:id]}
                 role="menuitem"
+                aria-current={item[:current] && "true"}
                 navigate={item[:navigate]}
                 patch={item[:patch]}
                 href={item[:href]}
@@ -242,6 +246,64 @@ defmodule ReadoutWeb.OverlayComponents do
         <% end %>
       </div>
     </div>
+    <script :type={ColocatedHook} name=".DropdownKeys">
+      export default {
+        mounted() {
+          this.trigger = this.el.querySelector("[data-dropdown-trigger] :is(button, a)")
+          this.menu = this.el.querySelector("[role=menu]")
+          this.trigger.setAttribute("aria-haspopup", "menu")
+          this.trigger.setAttribute("aria-controls", this.menu.id)
+          this.syncExpanded()
+          this.observer = new MutationObserver(() => this.syncExpanded())
+          this.observer.observe(this.el, {attributes: true, attributeFilter: ["data-open"]})
+          this.el.addEventListener("keydown", this.onKey = event => this.move(event))
+          this.el.addEventListener("readout:dropdown-focus", this.onFocus = () => this.focus("first"))
+        },
+        updated() { this.syncExpanded() },
+        destroyed() {
+          this.observer.disconnect()
+          this.el.removeEventListener("keydown", this.onKey)
+          this.el.removeEventListener("readout:dropdown-focus", this.onFocus)
+        },
+        syncExpanded() { this.trigger.setAttribute("aria-expanded", this.isOpen().toString()) },
+        isOpen() { return this.el.hasAttribute("data-open") },
+        items() { return Array.from(this.menu.querySelectorAll("[role=menuitem]")) },
+        focus(edge) {
+          const focusItem = () => {
+            if (!this.isOpen()) return
+            const items = this.items()
+            items[edge === "first" ? 0 : items.length - 1]?.focus()
+          }
+
+          if (this.menu.getClientRects().length && this.isOpen()) {
+            focusItem()
+          } else {
+            this.menu.addEventListener("phx:show-end", focusItem, {once: true})
+            if (!this.isOpen()) this.trigger.click()
+          }
+        },
+        move(event) {
+          if (event.key === "Escape" && this.isOpen()) {
+            this.trigger.focus()
+            return
+          }
+          if (event.target === this.trigger && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault()
+            this.focus(event.key === "ArrowUp" ? "last" : "first")
+            return
+          }
+          const items = this.items()
+          const index = items.indexOf(event.target)
+          if (index < 0) return
+
+          const last = items.length - 1
+          const positions = {ArrowDown: index === last ? 0 : index + 1, ArrowUp: index === 0 ? last : index - 1, Home: 0, End: last}
+          if (!(event.key in positions)) return
+          event.preventDefault()
+          items[positions[event.key]]?.focus()
+        }
+      }
+    </script>
     """
   end
 

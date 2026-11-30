@@ -37,6 +37,7 @@ defmodule ReadoutWeb.UserAuth do
     user_return_to = get_session(conn, :user_return_to)
 
     scope = Scope.for_user(user)
+    Accounts.remember_workspace(scope)
 
     conn
     |> create_or_extend_session(scope, params)
@@ -187,6 +188,20 @@ defmodule ReadoutWeb.UserAuth do
       ReadoutWeb.Endpoint.broadcast(user_session_topic(token), "disconnect", %{})
     end)
   end
+
+  def subscribe_workspace_switch(token) when is_binary(token) do
+    Phoenix.PubSub.subscribe(Readout.PubSub, workspace_topic(token))
+  end
+
+  def notify_workspace_switch(token, workspace_id) do
+    Phoenix.PubSub.broadcast(
+      Readout.PubSub,
+      workspace_topic(token),
+      {:workspace_switched, workspace_id}
+    )
+  end
+
+  defp workspace_topic(token), do: user_session_topic(token) <> ":workspace"
 
   defp user_session_topic(token), do: "users_sessions:#{Base.url_encode64(token)}"
 

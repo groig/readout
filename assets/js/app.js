@@ -56,6 +56,10 @@ window.addEventListener("readout:toggle-sidebar", () => {
   try { localStorage.setItem(SIDEBAR_KEY, next) } catch (_e) {}
 })
 
+window.addEventListener("readout:open-mobile-nav", () => {
+  if (matchMedia("(max-width: 767px)").matches) html.setAttribute("data-mobile-nav", "")
+})
+
 window.addEventListener("readout:close-mobile-nav", () => html.removeAttribute("data-mobile-nav"))
 
 // ------------------------------------------------------------- Dialogs
