@@ -69,9 +69,16 @@ defmodule ReadoutWeb.HelpTest do
       user |> Scope.for_user() |> ReadoutWeb.Help.articles() |> Enum.map(& &1.id)
     end
 
-    assert ids.(admin_fixture()) == [:upload, :share, :read, :room, :invite]
-    assert ids.(user_fixture()) == [:upload, :share, :read, :room]
-    assert ids.(observer_fixture()) == [:read, :room]
+    assert ids.(admin_fixture()) == [:upload, :share, :read, :room, :workspaces, :invite]
+    assert ids.(user_fixture()) == [:upload, :share, :read, :room, :workspaces]
+    assert ids.(observer_fixture()) == [:read, :room, :workspaces]
+  end
+
+  test "help links to the switcher and lists its keyboard shortcut", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/documents")
+    assert has_element?(view, "#help-article-workspaces #help-switch-workspace")
+    assert has_element?(view, "#help-shortcuts", "Switch workspace")
+    assert has_element?(view, "#workspace-switcher-shortcut[data-shortcut='g w']")
   end
 
   test "the palette offers help and the tour", %{conn: conn} do

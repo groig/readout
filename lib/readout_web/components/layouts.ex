@@ -154,6 +154,7 @@ defmodule ReadoutWeb.Layouts do
         module={ReadoutWeb.Tour}
         id="tour"
         current_scope={@current_scope}
+        workspace_count={length(@workspaces)}
       />
 
       <button
@@ -276,8 +277,8 @@ defmodule ReadoutWeb.Layouts do
   end
 
   @doc false
-  def open_workspace_menu do
-    JS.dispatch("readout:open-mobile-nav")
+  def open_workspace_menu(js \\ %JS{}) do
+    JS.dispatch(js, "readout:open-mobile-nav")
     |> JS.dispatch("readout:dropdown-focus", to: "#workspace-menu")
   end
 
@@ -610,6 +611,7 @@ defmodule ReadoutWeb.Layouts do
     <.sheet id="help" title={gettext("Help")} width="26rem">
       <div class="space-y-7">
         <button
+          :if={@current_scope.workspace}
           id="help-tour"
           type="button"
           phx-click={close_dialog("help") |> ReadoutWeb.Tour.start()}
@@ -659,6 +661,16 @@ defmodule ReadoutWeb.Layouts do
                   <.icon name="hero-light-bulb-micro" class="mt-px size-3.5 shrink-0 text-fg-subtle" />
                   {article.tip}
                 </p>
+                <.button
+                  :if={article.id == :workspaces}
+                  id="help-switch-workspace"
+                  size="sm"
+                  variant="ghost"
+                  class="mt-2"
+                  phx-click={close_dialog("help") |> open_workspace_menu()}
+                >
+                  {gettext("Switch workspace…")}
+                </.button>
               </div>
             </details>
           </div>

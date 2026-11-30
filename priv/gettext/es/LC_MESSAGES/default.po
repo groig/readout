@@ -160,7 +160,7 @@ msgstr "Acciones para %{name}"
 msgid "Active"
 msgstr "Activo"
 
-#: lib/readout_web/components/layouts.ex:581
+#: lib/readout_web/components/layouts.ex:582
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "Administrador"
@@ -180,8 +180,8 @@ msgstr "Toda la actividad"
 msgid "All roles"
 msgstr "Todos los roles"
 
-#: lib/readout_web/components/layouts.ex:432
-#: lib/readout_web/components/layouts.ex:708
+#: lib/readout_web/components/layouts.ex:433
+#: lib/readout_web/components/layouts.ex:720
 #: lib/readout_web/live/analytics_live.ex:16
 #: lib/readout_web/live/analytics_live.ex:19
 #: lib/readout_web/live/analytics_live.ex:187
@@ -207,7 +207,7 @@ msgstr "Cualquiera"
 msgid "At least 12 characters."
 msgstr "Al menos 12 caracteres."
 
-#: lib/readout_web/components/layouts.ex:556
+#: lib/readout_web/components/layouts.ex:557
 #: lib/readout_web/live/command_palette.ex:300
 #: lib/readout_web/live/settings_live/audit.ex:23
 #: lib/readout_web/live/settings_live/audit.ex:28
@@ -304,7 +304,7 @@ msgstr "Confirma que eres tú"
 msgid "Confirm new password"
 msgstr "Confirma la nueva contraseña"
 
-#: lib/readout_web/components/layouts.ex:849
+#: lib/readout_web/components/layouts.ex:861
 #, elixir-autogen, elixir-format
 msgid "Connection lost"
 msgstr "Se perdió la conexión"
@@ -345,7 +345,7 @@ msgstr "Ahora se muestran las horas en %{zone}."
 msgid "Dark"
 msgstr "Oscuro"
 
-#: lib/readout_web/components/layouts.ex:741
+#: lib/readout_web/components/layouts.ex:753
 #: lib/readout_web/live/command_palette.ex:384
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
@@ -370,8 +370,8 @@ msgid "Dismiss"
 msgstr "Descartar"
 
 #: lib/readout_web/audit_labels.ex:15
-#: lib/readout_web/components/layouts.ex:412
-#: lib/readout_web/components/layouts.ex:706
+#: lib/readout_web/components/layouts.ex:413
+#: lib/readout_web/components/layouts.ex:718
 #: lib/readout_web/live/command_palette.ex:181
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:212
@@ -389,7 +389,7 @@ msgstr "Documentos"
 
 #: lib/readout_web/live/room_live/show.ex:262
 #: lib/readout_web/live/settings_live/members.ex:293
-#: lib/readout_web/live/tour.ex:250
+#: lib/readout_web/live/tour.ex:261
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr "Listo"
@@ -408,7 +408,7 @@ msgstr "Listo"
 msgid "Email"
 msgstr "Correo"
 
-#: lib/readout_web/components/layouts.ex:537
+#: lib/readout_web/components/layouts.ex:538
 #: lib/readout_web/live/command_palette.ex:281
 #: lib/readout_web/live/user_live/settings.ex:14
 #: lib/readout_web/live/user_live/settings.ex:122
@@ -442,7 +442,7 @@ msgstr "Caduca"
 msgid "Expires on %{date}."
 msgstr "Caduca el %{date}."
 
-#: lib/readout_web/components/layouts.ex:702
+#: lib/readout_web/components/layouts.ex:714
 #, elixir-autogen, elixir-format
 msgid "Focus search"
 msgstr "Ir a la búsqueda"
@@ -452,7 +452,7 @@ msgstr "Ir a la búsqueda"
 msgid "General"
 msgstr "General"
 
-#: lib/readout_web/components/layouts.ex:704
+#: lib/readout_web/components/layouts.ex:716
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:239
 #, elixir-autogen, elixir-format
@@ -544,7 +544,7 @@ msgstr "Unirme al espacio de trabajo"
 msgid "Keep me signed in on this device"
 msgstr "Mantener la sesión iniciada en este dispositivo"
 
-#: lib/readout_web/components/layouts.ex:695
+#: lib/readout_web/components/layouts.ex:707
 #, elixir-autogen, elixir-format
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
@@ -569,7 +569,7 @@ msgstr "Última actividad"
 msgid "Light"
 msgstr "Claro"
 
-#: lib/readout_web/components/layouts.ex:740
+#: lib/readout_web/components/layouts.ex:752
 #: lib/readout_web/live/command_palette.ex:383
 #, elixir-autogen, elixir-format
 msgid "Light theme"
@@ -585,13 +585,13 @@ msgstr "Los enlaces caducan a los %{days} días. Un enlace nuevo sustituye al an
 msgid "Load older entries"
 msgstr "Cargar entradas anteriores"
 
-#: lib/readout_web/components/layouts.ex:377
+#: lib/readout_web/components/layouts.ex:378
 #: lib/readout_web/live/command_palette.ex:378
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Cerrar sesión"
 
-#: lib/readout_web/components/layouts.ex:401
+#: lib/readout_web/components/layouts.ex:402
 #, elixir-autogen, elixir-format
 msgid "Main"
 msgstr "Principal"
@@ -601,18 +601,18 @@ msgstr "Principal"
 msgid "Make %{role}"
 msgstr "Hacer %{role}"
 
-#: lib/readout_web/components/layouts.ex:590
+#: lib/readout_web/components/layouts.ex:591
 #, elixir-autogen, elixir-format
 msgid "Manages people and sees every document."
 msgstr "Gestiona a las personas y ve todos los documentos."
 
-#: lib/readout_web/components/layouts.ex:582
+#: lib/readout_web/components/layouts.ex:583
 #, elixir-autogen, elixir-format
 msgid "Member"
 msgstr "Miembro"
 
-#: lib/readout_web/components/layouts.ex:545
-#: lib/readout_web/components/layouts.ex:710
+#: lib/readout_web/components/layouts.ex:546
+#: lib/readout_web/components/layouts.ex:722
 #: lib/readout_web/live/command_palette.ex:290
 #: lib/readout_web/live/settings_live/members.ex:23
 #: lib/readout_web/live/settings_live/members.ex:29
@@ -674,13 +674,13 @@ msgstr "Sin resultados para «%{query}»"
 msgid "Nothing here yet"
 msgstr "Aún no hay nada"
 
-#: lib/readout_web/components/layouts.ex:699
+#: lib/readout_web/components/layouts.ex:711
 #: lib/readout_web/live/document_live/link_components.ex:288
 #: lib/readout_web/live/notifications_component.ex:92
 #: lib/readout_web/live/notifications_component.ex:105
 #: lib/readout_web/live/notifications_component.ex:108
 #: lib/readout_web/live/settings_live/profile.ex:116
-#: lib/readout_web/live/tour.ex:80
+#: lib/readout_web/live/tour.ex:81
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr "Notificaciones"
@@ -690,17 +690,17 @@ msgstr "Notificaciones"
 msgid "Notify me about my documents"
 msgstr "Avisarme sobre mis documentos"
 
-#: lib/readout_web/components/layouts.ex:583
+#: lib/readout_web/components/layouts.ex:584
 #, elixir-autogen, elixir-format
 msgid "Observer"
 msgstr "Observador"
 
-#: lib/readout_web/components/layouts.ex:697
+#: lib/readout_web/components/layouts.ex:709
 #, elixir-autogen, elixir-format
 msgid "Open command palette"
 msgstr "Abrir la paleta de comandos"
 
-#: lib/readout_web/components/layouts.ex:580
+#: lib/readout_web/components/layouts.ex:581
 #: lib/readout_web/live/document_live/index.ex:133
 #: lib/readout_web/live/document_live/show.ex:434
 #: lib/readout_web/live/settings_live/system.ex:167
@@ -754,8 +754,8 @@ msgstr "Preferencias"
 msgid "Preferences saved."
 msgstr "Preferencias guardadas."
 
-#: lib/readout_web/components/layouts.ex:349
-#: lib/readout_web/components/layouts.ex:529
+#: lib/readout_web/components/layouts.ex:350
+#: lib/readout_web/components/layouts.ex:530
 #: lib/readout_web/live/command_palette.ex:272
 #: lib/readout_web/live/settings_live/profile.ex:13
 #: lib/readout_web/live/settings_live/profile.ex:21
@@ -769,7 +769,7 @@ msgstr "Perfil"
 msgid "Profile saved."
 msgstr "Perfil guardado."
 
-#: lib/readout_web/components/layouts.ex:595
+#: lib/readout_web/components/layouts.ex:596
 #, elixir-autogen, elixir-format
 msgid "Read-only access to documents and analytics."
 msgstr "Acceso de solo lectura a documentos y analítica."
@@ -779,8 +779,8 @@ msgstr "Acceso de solo lectura a documentos y analítica."
 msgid "Readout is already set up. Please sign in."
 msgstr "Readout ya está configurado. Inicia sesión."
 
-#: lib/readout_web/components/layouts.ex:858
-#: lib/readout_web/components/layouts.ex:873
+#: lib/readout_web/components/layouts.ex:870
+#: lib/readout_web/components/layouts.ex:885
 #, elixir-autogen, elixir-format
 msgid "Reconnecting…"
 msgstr "Reconectando…"
@@ -826,8 +826,8 @@ msgstr "Guardar contraseña"
 msgid "Search"
 msgstr "Buscar"
 
-#: lib/readout_web/components/layouts.ex:388
-#: lib/readout_web/live/tour.ex:89
+#: lib/readout_web/components/layouts.ex:389
+#: lib/readout_web/live/tour.ex:90
 #, elixir-autogen, elixir-format
 msgid "Search and commands"
 msgstr "Búsqueda y comandos"
@@ -848,7 +848,7 @@ msgstr "Busca o salta a…"
 msgid "Search people"
 msgstr "Buscar personas"
 
-#: lib/readout_web/components/layouts.ex:391
+#: lib/readout_web/components/layouts.ex:392
 #, elixir-autogen, elixir-format
 msgid "Search…"
 msgstr "Buscar…"
@@ -863,9 +863,9 @@ msgstr "Configurar"
 msgid "Set up Readout"
 msgstr "Configura Readout"
 
-#: lib/readout_web/components/layouts.ex:441
-#: lib/readout_web/components/layouts.ex:521
-#: lib/readout_web/components/layouts.ex:709
+#: lib/readout_web/components/layouts.ex:442
+#: lib/readout_web/components/layouts.ex:522
+#: lib/readout_web/components/layouts.ex:721
 #: lib/readout_web/live/settings_live/audit.ex:21
 #: lib/readout_web/live/settings_live/members.ex:22
 #: lib/readout_web/live/settings_live/profile.ex:12
@@ -929,7 +929,7 @@ msgstr "Sesión cerrada."
 msgid "Someone"
 msgstr "Alguien"
 
-#: lib/readout_web/components/layouts.ex:864
+#: lib/readout_web/components/layouts.ex:876
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr "Algo salió mal"
@@ -942,14 +942,14 @@ msgstr "Algo salió mal"
 msgid "Status"
 msgstr "Estado"
 
-#: lib/readout_web/components/layouts.ex:572
+#: lib/readout_web/components/layouts.ex:573
 #: lib/readout_web/live/settings_live/audit.ex:88
 #: lib/readout_web/live/settings_live/profile.ex:105
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr "Sistema"
 
-#: lib/readout_web/components/layouts.ex:739
+#: lib/readout_web/components/layouts.ex:751
 #: lib/readout_web/live/command_palette.ex:385
 #, elixir-autogen, elixir-format
 msgid "System theme"
@@ -966,7 +966,7 @@ msgstr "Ese enlace de cambio de correo no es válido o ha caducado."
 msgid "That sign-in link is invalid or has expired."
 msgstr "Ese enlace de acceso no es válido o ha caducado."
 
-#: lib/readout_web/components/layouts.ex:730
+#: lib/readout_web/components/layouts.ex:742
 #: lib/readout_web/live/command_palette.ex:197
 #: lib/readout_web/live/command_palette.ex:241
 #: lib/readout_web/live/settings_live/profile.ex:103
@@ -1000,7 +1000,7 @@ msgid "Time zone"
 msgstr "Zona horaria"
 
 #: lib/readout_web/components/layouts.ex:81
-#: lib/readout_web/components/layouts.ex:701
+#: lib/readout_web/components/layouts.ex:713
 #: lib/readout_web/live/command_palette.ex:353
 #, elixir-autogen, elixir-format
 msgid "Toggle sidebar"
@@ -1032,7 +1032,7 @@ msgstr "Tendencia"
 msgid "Try another search or clear the filters."
 msgstr "Prueba otra búsqueda o quita los filtros."
 
-#: lib/readout_web/components/layouts.ex:593
+#: lib/readout_web/components/layouts.ex:594
 #, elixir-autogen, elixir-format
 msgid "Uploads documents, shares links, sees their analytics."
 msgstr "Sube documentos, comparte enlaces y ve su analítica."
@@ -1084,7 +1084,7 @@ msgid "Work email"
 msgstr "Correo del trabajo"
 
 #: lib/readout_web/audit_labels.ex:14
-#: lib/readout_web/components/layouts.ex:564
+#: lib/readout_web/components/layouts.ex:565
 #: lib/readout_web/document_labels.ex:55
 #: lib/readout_web/live/room_live/show.ex:282
 #: lib/readout_web/live/settings_live/system.ex:334
@@ -1106,7 +1106,7 @@ msgstr "Nombre del espacio de trabajo"
 msgid "Workspace saved."
 msgstr "Espacio de trabajo guardado."
 
-#: lib/readout_web/components/layouts.ex:356
+#: lib/readout_web/components/layouts.ex:357
 #: lib/readout_web/live/command_palette.ex:309
 #, elixir-autogen, elixir-format
 msgid "Workspace settings"
@@ -1232,7 +1232,7 @@ msgstr "cerrar sesión salir"
 msgid "someone"
 msgstr "alguien"
 
-#: lib/readout_web/components/layouts.ex:679
+#: lib/readout_web/components/layouts.ex:691
 #, elixir-autogen, elixir-format
 msgid "then"
 msgstr "luego"
@@ -1629,10 +1629,10 @@ msgstr "Actualizado"
 msgid "Upload"
 msgstr "Subir"
 
-#: lib/readout_web/components/layouts.ex:698
+#: lib/readout_web/components/layouts.ex:710
 #: lib/readout_web/help.ex:25
 #: lib/readout_web/live/document_live/index.ex:102
-#: lib/readout_web/live/tour.ex:52
+#: lib/readout_web/live/tour.ex:53
 #, elixir-autogen, elixir-format
 msgid "Upload a document"
 msgstr "Subir un documento"
@@ -2791,8 +2791,8 @@ msgstr "Opcional. Los lectores lo ven encima de la lista de documentos."
 msgid "Remove from room"
 msgstr "Quitar de la sala"
 
-#: lib/readout_web/components/layouts.ex:421
-#: lib/readout_web/components/layouts.ex:707
+#: lib/readout_web/components/layouts.ex:422
+#: lib/readout_web/components/layouts.ex:719
 #: lib/readout_web/live/command_palette.ex:255
 #: lib/readout_web/live/room_live/index.ex:13
 #: lib/readout_web/live/room_live/index.ex:28
@@ -3102,12 +3102,12 @@ msgstr "El SETUP_TOKEN configurado en el servidor."
 msgid "To create the owner account, set SETUP_TOKEN (or ADMIN_NETWORKS) on the server and restart Readout."
 msgstr "Para crear la cuenta de propietario, define SETUP_TOKEN (o ADMIN_NETWORKS) en el servidor y reinicia Readout."
 
-#: lib/readout_web/live/tour.ex:215
+#: lib/readout_web/live/tour.ex:226
 #, elixir-autogen, elixir-format
 msgid "%{current} of %{total}"
 msgstr "%{current} de %{total}"
 
-#: lib/readout_web/components/layouts.ex:624
+#: lib/readout_web/components/layouts.ex:626
 #, elixir-autogen, elixir-format
 msgid "A one-minute walk through the essentials."
 msgstr "Un minuto para recorrer lo esencial."
@@ -3122,12 +3122,12 @@ msgstr "Una sala restringida solo la ven tú y los administradores; una sala del
 msgid "Add documents and put them in the order you want people to read them."
 msgstr "Añade documentos y ordénalos como quieras que se lean."
 
-#: lib/readout_web/live/tour.ex:73
+#: lib/readout_web/live/tour.ex:74
 #, elixir-autogen, elixir-format
 msgid "Analytics shows who opened each link, how long they spent on every page, and when they came back."
 msgstr "Analítica muestra quién abrió cada enlace, cuánto tiempo pasó en cada página y cuándo volvió."
 
-#: lib/readout_web/live/tour.ex:241
+#: lib/readout_web/live/tour.ex:252
 #, elixir-autogen, elixir-format
 msgid "Back"
 msgstr "Atrás"
@@ -3152,7 +3152,7 @@ msgstr "Crea un enlace por destinatario: así las analíticas te dicen exactamen
 msgid "Each visit shows who it was (when the link asks for an email), when they read, and how long they spent on each page."
 msgstr "Cada visita muestra quién fue (si el enlace pide un correo), cuándo leyó y cuánto tiempo pasó en cada página."
 
-#: lib/readout_web/help.ex:97
+#: lib/readout_web/help.ex:110
 #, elixir-autogen, elixir-format
 msgid "Enter their email and choose a role: members upload and share, observers only read, admins also manage people."
 msgstr "Escribe su correo y elige un rol: los miembros suben y comparten, los observadores solo leen y los administradores, además, gestionan personas."
@@ -3167,45 +3167,45 @@ msgstr "Ponle un nombre al enlace (por ejemplo, la persona o empresa a la que va
 msgid "Go to Rooms and press New room. Give it a name, like the deal or the meeting."
 msgstr "Ve a Salas y pulsa Nueva sala. Ponle un nombre, como la operación o la reunión."
 
-#: lib/readout_web/help.ex:96
+#: lib/readout_web/help.ex:109
 #, elixir-autogen, elixir-format
 msgid "Go to Settings, then Members, and press Invite people."
 msgstr "Ve a Ajustes, luego a Miembros, y pulsa Invitar personas."
 
 #: lib/readout_web/components/layouts.ex:111
-#: lib/readout_web/components/layouts.ex:610
+#: lib/readout_web/components/layouts.ex:611
 #, elixir-autogen, elixir-format
 msgid "Help"
 msgstr "Ayuda"
 
-#: lib/readout_web/components/layouts.ex:366
-#: lib/readout_web/components/layouts.ex:700
+#: lib/readout_web/components/layouts.ex:367
+#: lib/readout_web/components/layouts.ex:712
 #: lib/readout_web/live/command_palette.ex:361
 #, elixir-autogen, elixir-format
 msgid "Help and shortcuts"
 msgstr "Ayuda y atajos"
 
-#: lib/readout_web/live/tour.ex:109
+#: lib/readout_web/live/tour.ex:120
 #, elixir-autogen, elixir-format
 msgid "Help is always here"
 msgstr "La ayuda siempre está aquí"
 
-#: lib/readout_web/components/layouts.ex:634
+#: lib/readout_web/components/layouts.ex:636
 #, elixir-autogen, elixir-format
 msgid "How to"
 msgstr "Cómo se hace"
 
-#: lib/readout_web/live/tour.ex:102
+#: lib/readout_web/live/tour.ex:103
 #, elixir-autogen, elixir-format
 msgid "Invite people by email and pick their role: members upload and share, observers only read, admins also manage people."
 msgstr "Invita a personas por correo y elige su rol: los miembros suben y comparten, los observadores solo leen y los administradores, además, gestionan personas."
 
-#: lib/readout_web/help.ex:94
+#: lib/readout_web/help.ex:107
 #, elixir-autogen, elixir-format
 msgid "Invite someone"
 msgstr "Invitar a alguien"
 
-#: lib/readout_web/live/tour.ex:100
+#: lib/readout_web/live/tour.ex:101
 #, elixir-autogen, elixir-format
 msgid "Invite your team"
 msgstr "Invita a tu equipo"
@@ -3215,7 +3215,7 @@ msgstr "Invita a tu equipo"
 msgid "Manage a room"
 msgstr "Gestionar una sala"
 
-#: lib/readout_web/live/tour.ex:250
+#: lib/readout_web/live/tour.ex:261
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr "Siguiente"
@@ -3230,7 +3230,7 @@ msgstr "En Documentos, pulsa Subir o suelta los archivos en cualquier parte de l
 msgid "Open Analytics in the sidebar for all your documents, or open a document and choose its Analytics tab."
 msgstr "Abre Analítica en la barra lateral para ver todos tus documentos, o abre un documento y elige su pestaña Analítica."
 
-#: lib/readout_web/live/tour.ex:64
+#: lib/readout_web/live/tour.ex:65
 #, elixir-autogen, elixir-format
 msgid "Open a document and press Share. Each link can ask for an email or a password, expire, or allow downloads, and you can turn it off at any time."
 msgstr "Abre un documento y pulsa Compartir. Cada enlace puede pedir un correo o una contraseña, caducar o permitir descargas, y puedes desactivarlo cuando quieras."
@@ -3245,17 +3245,17 @@ msgstr "Abre el documento y pulsa Compartir."
 msgid "PDF, Word, PowerPoint, Excel, CSV and OpenDocument files work. Readout turns each one into pages that open in any browser."
 msgstr "Funcionan PDF, Word, PowerPoint, Excel, CSV y OpenDocument. Readout convierte cada archivo en páginas que se abren en cualquier navegador."
 
-#: lib/readout_web/help.ex:104
+#: lib/readout_web/help.ex:117
 #, elixir-autogen, elixir-format
 msgid "Pending invitations can be renewed or revoked from the same page."
 msgstr "Las invitaciones pendientes se pueden renovar o revocar desde la misma página."
 
-#: lib/readout_web/live/tour.ex:111
+#: lib/readout_web/live/tour.ex:122
 #, elixir-autogen, elixir-format
 msgid "Press ? or this button for short how-tos, the keyboard shortcuts and this tour again."
 msgstr "Pulsa ? o este botón para ver guías breves, los atajos de teclado y repetir este recorrido."
 
-#: lib/readout_web/live/tour.ex:91
+#: lib/readout_web/live/tour.ex:92
 #, elixir-autogen, elixir-format
 msgid "Press Ctrl+K (⌘K on a Mac) to find a document, jump to any page or run an action without the mouse."
 msgstr "Pulsa Ctrl+K (⌘K en Mac) para buscar un documento, ir a cualquier página o ejecutar una acción sin el ratón."
@@ -3265,7 +3265,7 @@ msgstr "Pulsa Ctrl+K (⌘K en Mac) para buscar un documento, ir a cualquier pág
 msgid "Press U anywhere to upload."
 msgstr "Pulsa U en cualquier página para subir."
 
-#: lib/readout_web/live/tour.ex:54
+#: lib/readout_web/live/tour.ex:55
 #, elixir-autogen, elixir-format
 msgid "Press Upload or drop files anywhere on the page: PDF, Word, PowerPoint, Excel or CSV. Readout turns them into pages that open in any browser."
 msgstr "Pulsa Subir o suelta archivos en cualquier parte de la página: PDF, Word, PowerPoint, Excel o CSV. Readout los convierte en páginas que se abren en cualquier navegador."
@@ -3275,22 +3275,17 @@ msgstr "Pulsa Subir o suelta archivos en cualquier parte de la página: PDF, Wor
 msgid "See who read it"
 msgstr "Ver quién lo leyó"
 
-#: lib/readout_web/live/tour.ex:71
+#: lib/readout_web/live/tour.ex:72
 #, elixir-autogen, elixir-format
 msgid "See who read what"
 msgstr "Mira quién leyó qué"
-
-#: lib/readout_web/help.ex:100
-#, elixir-autogen, elixir-format
-msgid "Send them the invitation link. They choose their name and password, and are in."
-msgstr "Envíale el enlace de invitación. Elige su nombre y contraseña, y ya está dentro."
 
 #: lib/readout_web/help.ex:40
 #, elixir-autogen, elixir-format
 msgid "Share a document"
 msgstr "Compartir un documento"
 
-#: lib/readout_web/live/tour.ex:62
+#: lib/readout_web/live/tour.ex:63
 #, elixir-autogen, elixir-format
 msgid "Share it with a link"
 msgstr "Compártelo con un enlace"
@@ -3300,13 +3295,13 @@ msgstr "Compártelo con un enlace"
 msgid "Share the room with one link, with the same options as a document link. Its Analytics tab shows visits across all its documents."
 msgstr "Comparte la sala con un solo enlace, con las mismas opciones que el de un documento. Su pestaña Analítica muestra las visitas de todos sus documentos."
 
-#: lib/readout_web/live/tour.ex:231
+#: lib/readout_web/live/tour.ex:242
 #, elixir-autogen, elixir-format
 msgid "Skip tour"
 msgstr "Saltar recorrido"
 
-#: lib/readout_web/components/layouts.ex:369
-#: lib/readout_web/components/layouts.ex:622
+#: lib/readout_web/components/layouts.ex:370
+#: lib/readout_web/components/layouts.ex:624
 #: lib/readout_web/live/command_palette.ex:370
 #, elixir-autogen, elixir-format
 msgid "Take the tour again"
@@ -3317,12 +3312,12 @@ msgstr "Repetir el recorrido"
 msgid "The bell in the sidebar tells you when someone opens your link or finishes reading."
 msgstr "La campana de la barra lateral te avisa cuando alguien abre tu enlace o termina de leer."
 
-#: lib/readout_web/live/tour.ex:82
+#: lib/readout_web/live/tour.ex:83
 #, elixir-autogen, elixir-format
 msgid "The bell tells you when someone opens your link or finishes reading, and when a new version is ready."
 msgstr "La campana te avisa cuando alguien abre tu enlace o termina de leer, y cuando una versión nueva está lista."
 
-#: lib/readout_web/components/layouts.ex:649
+#: lib/readout_web/components/layouts.ex:651
 #, elixir-autogen, elixir-format
 msgid "This page"
 msgstr "Esta página"
@@ -3332,12 +3327,12 @@ msgstr "Esta página"
 msgid "To update a document, open it and upload a new version: existing links show the new version, and the old ones stay in the history."
 msgstr "Para actualizar un documento, ábrelo y sube una versión nueva: los enlaces existentes muestran la nueva versión y las anteriores quedan en el historial."
 
-#: lib/readout_web/live/tour.ex:41
+#: lib/readout_web/live/tour.ex:42
 #, elixir-autogen, elixir-format
 msgid "Welcome to Readout"
 msgstr "Te damos la bienvenida a Readout"
 
-#: lib/readout_web/live/tour.ex:43
+#: lib/readout_web/live/tour.ex:44
 #, elixir-autogen, elixir-format
 msgid "Your documents and rooms live here. A room bundles several documents behind one link."
 msgstr "Aquí están tus documentos y salas. Una sala reúne varios documentos detrás de un solo enlace."
@@ -3406,20 +3401,21 @@ msgstr "Aún no perteneces a ningún espacio de trabajo activo. Pídele una invi
 msgid "Not found"
 msgstr "No se encontró"
 
-#: lib/readout_web/components/layouts.ex:322
+#: lib/readout_web/components/layouts.ex:323
 #: lib/readout_web/live/viewer_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "Readout"
 msgstr "Readout"
 
-#: lib/readout_web/components/layouts.ex:317
-#: lib/readout_web/components/layouts.ex:711
+#: lib/readout_web/components/layouts.ex:318
+#: lib/readout_web/components/layouts.ex:672
+#: lib/readout_web/components/layouts.ex:723
 #: lib/readout_web/live/command_palette.ex:345
 #, elixir-autogen, elixir-format
 msgid "Switch workspace…"
 msgstr "Cambiar de espacio de trabajo…"
 
-#: lib/readout_web/components/layouts.ex:330
+#: lib/readout_web/components/layouts.ex:331
 #: lib/readout_web/live/settings_live/system.ex:29
 #: lib/readout_web/live/settings_live/system.ex:48
 #: lib/readout_web/live/settings_live/system.ex:164
@@ -3528,7 +3524,7 @@ msgstr "Nombrar propietario"
 msgid "Manage memberships"
 msgstr "Gestionar membresías"
 
-#: lib/readout_web/components/layouts.ex:588
+#: lib/readout_web/components/layouts.ex:589
 #, elixir-autogen, elixir-format
 msgid "Manages all workspaces and users."
 msgstr "Administra todos los espacios de trabajo y usuarios."
@@ -3585,7 +3581,7 @@ msgstr "Cambiar el nombre del espacio de trabajo"
 msgid "Save membership"
 msgstr "Guardar membresía"
 
-#: lib/readout_web/components/layouts.ex:363
+#: lib/readout_web/components/layouts.ex:364
 #: lib/readout_web/live/command_palette.ex:318
 #: lib/readout_web/live/settings_live/system.ex:17
 #, elixir-autogen, elixir-format
@@ -3625,3 +3621,39 @@ msgstr "Espacio de trabajo archivado."
 #, elixir-autogen, elixir-format
 msgid "Workspace slug"
 msgstr "Identificador del espacio de trabajo"
+
+#: lib/readout_web/live/tour.ex:113
+#, elixir-autogen, elixir-format
+msgid "Choose a workspace at the top of the sidebar. Each workspace has its own documents, rooms and analytics."
+msgstr "Elige un espacio de trabajo en la parte superior de la barra lateral. Cada espacio tiene sus propios documentos, salas y estadísticas."
+
+#: lib/readout_web/help.ex:97
+#, elixir-autogen, elixir-format
+msgid "Choose a workspace to see its documents, rooms and analytics."
+msgstr "Elige un espacio de trabajo para ver sus documentos, salas y estadísticas."
+
+#: lib/readout_web/help.ex:96
+#, elixir-autogen, elixir-format
+msgid "Open the workspace menu at the top of the sidebar."
+msgstr "Abre el menú de espacios de trabajo en la parte superior de la barra lateral."
+
+#: lib/readout_web/help.ex:102
+#, elixir-autogen, elixir-format
+msgid "Press G then W, or choose Switch workspace… in the command palette."
+msgstr "Pulsa G y luego W, o selecciona Cambiar de espacio de trabajo… en la paleta de comandos."
+
+#: lib/readout_web/help.ex:113
+#, elixir-autogen, elixir-format
+msgid "Send them the invitation link. They can sign in with an existing account or create one to join."
+msgstr "Envíales el enlace de invitación. Pueden iniciar sesión con una cuenta existente o crear una para unirse."
+
+#: lib/readout_web/help.ex:94
+#: lib/readout_web/live/tour.ex:111
+#, elixir-autogen, elixir-format
+msgid "Switch workspaces"
+msgstr "Cambiar de espacio de trabajo"
+
+#: lib/readout_web/help.ex:98
+#, elixir-autogen, elixir-format
+msgid "Your role can differ between workspaces. Readout remembers the last workspace you entered."
+msgstr "Tu rol puede variar según el espacio de trabajo. Readout recuerda el último espacio al que accediste."

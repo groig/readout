@@ -169,6 +169,30 @@ defmodule ReadoutWeb.TourTest do
       assert has_element?(lv, "#tour-counter", "1 of 5")
     end
 
+    test "the workspace step is available only with more than one workspace", %{conn: conn} do
+      owner = owner_fixture()
+      user = new_user()
+      scope = Scope.for_user(owner)
+
+      {:ok, workspace} =
+        Readout.Workspace.create_workspace(scope, %{name: "Another workspace", slug: "another"})
+
+      refute "workspaces" in step_ids(user)
+      assert "workspaces" in step_ids(owner)
+      {:ok, _} = Accounts.put_membership(scope, workspace.id, user.id, :observer)
+      assert "workspaces" in step_ids(user)
+
+      {:ok, view, _} = live(log_in(conn, user), ~p"/documents")
+      step = Enum.find_index(step_ids(user), &(&1 == "workspaces"))
+
+      for _ <- 1..step, do: view |> element("#tour-next") |> render_click()
+
+      assert has_element?(
+               view,
+               "#tour-dialog[data-step=workspaces][data-target='#workspace-switcher-trigger']"
+             )
+    end
+
     test "every step's target exists in the app", %{conn: conn} do
       admin = admin_fixture()
       doc = Readout.DocumentsFixtures.document_fixture(Scope.for_user(admin))

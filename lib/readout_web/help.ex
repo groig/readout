@@ -88,6 +88,19 @@ defmodule ReadoutWeb.Help do
             "A restricted room is visible only to you and the admins; a workspace room to everyone on the team."
           )
       },
+      Policy.can?(scope, :access_workspace, :workspace) &&
+        %{
+          id: :workspaces,
+          title: gettext("Switch workspaces"),
+          steps: [
+            gettext("Open the workspace menu at the top of the sidebar."),
+            gettext("Choose a workspace to see its documents, rooms and analytics."),
+            gettext(
+              "Your role can differ between workspaces. Readout remembers the last workspace you entered."
+            )
+          ],
+          tip: gettext("Press G then W, or choose Switch workspace… in the command palette.")
+        },
       Policy.can?(scope, :invite, :workspace) &&
         %{
           id: :invite,
@@ -98,7 +111,7 @@ defmodule ReadoutWeb.Help do
               "Enter their email and choose a role: members upload and share, observers only read, admins also manage people."
             ),
             gettext(
-              "Send them the invitation link. They choose their name and password, and are in."
+              "Send them the invitation link. They can sign in with an existing account or create one to join."
             )
           ],
           tip: gettext("Pending invitations can be renewed or revoked from the same page.")

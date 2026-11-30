@@ -20,8 +20,7 @@ defmodule ReadoutWeb.Tour do
   use ReadoutWeb, :live_component
 
   alias Phoenix.LiveView.ColocatedHook
-  alias Readout.Accounts
-  alias Readout.Policy
+  alias Readout.{Accounts, Policy, Workspace}
 
   @doc "A JS command that starts the walkthrough again from its first step."
   def start(js \\ %JS{}), do: JS.push(js, "start", target: "#tour")
@@ -33,7 +32,9 @@ defmodule ReadoutWeb.Tour do
   spotlight), an optional `:path` (where the target lives, when it isn't in
   the shell), a `:title` and a `:body`.
   """
-  def steps(scope) do
+  def steps(scope), do: steps(scope, length(Workspace.list_available(scope)))
+
+  defp steps(scope, workspace_count) do
     [
       %{
         id: "documents",
@@ -103,6 +104,16 @@ defmodule ReadoutWeb.Tour do
               "Invite people by email and pick their role: members upload and share, observers only read, admins also manage people."
             )
         },
+      workspace_count > 1 &&
+        %{
+          id: "workspaces",
+          target: "#workspace-switcher-trigger",
+          title: gettext("Switch workspaces"),
+          body:
+            gettext(
+              "Choose a workspace at the top of the sidebar. Each workspace has its own documents, rooms and analytics."
+            )
+        },
       %{
         id: "help",
         target: "#help-button",
@@ -128,7 +139,7 @@ defmodule ReadoutWeb.Tour do
     if socket.assigns[:loaded] do
       {:ok, socket}
     else
-      steps = steps(socket.assigns.current_scope)
+      steps = steps(socket.assigns.current_scope, assigns.workspace_count)
       user = socket.assigns.current_scope.user
 
       index =
