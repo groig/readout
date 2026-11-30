@@ -1,169 +1,134 @@
 defmodule Readout.Policy do
-  @moduledoc """
-  The one place where authorization is decided.
+  @moduledoc "Authorization for system, workspace and document operations."
 
-  Contexts call `authorize/3` before changing anything and LiveViews call
-  `can?/3` to decide what to render. The UI hides what you can't do, and the
-  context rejects it anyway.
-
-  ## Roles
-
-    * `:owner` - everything, including workspace settings and managing admins.
-    * `:admin` - manages users (invite, change roles up to admin, deactivate
-      members and observers) and sees every document.
-    * `:member` - uploads documents, creates links, sees analytics of the
-      documents they can access.
-    * `:observer` - read-only.
-
-  ## Resources
-
-  Workspace-wide actions take `:workspace` as the resource. Actions on a
-  person take the target `%User{}`. Role assignment takes the role atom.
-  Document actions take a `%Document{}` with `members` preloaded.
-
-  ## Documents
-
-    * `:view_document` - see it and its analytics: admins and owners always;
-      anyone for workspace documents; for restricted ones, its owner and the
-      people added to it.
-    * `:edit_document` - rename, upload versions, manage links: admins and
-      owners, the document's owner, and people added as editors.
-    * `:manage_document` - change visibility and people, delete: admins and
-      owners, and the document's owner.
-
-  Observers never change anything, whatever else applies.
-
-    * `:export_analytics` - download visits as CSV (emails, IPs): whoever
-      can view the document, except observers.
-
-  ## Rooms
-
-    * `:create_room` (on `:workspace`) - like uploading: owners, admins, members.
-    * `:view_room` - admins and owners always; anyone for workspace rooms; the
-      room's owner for restricted ones.
-    * `:edit_room` (contents, links) and `:manage_room` (visibility, delete) -
-      admins and owners, and the room's owner. Adding a document to a room
-      also needs `:edit_document` on it (checked by `Readout.Rooms`), so a
-      room never shares what its editor couldn't share directly.
-  """
-
-  alias Readout.Accounts.{Scope, User}
+  alias Readout.Accounts.{Invitation, Membership, Scope, User}
   alias Readout.Documents.{Document, Member}
   alias Readout.Rooms.Room
+  alias Readout.Workspace.Settings
 
-  @type action :: atom()
-  @type resource :: term()
-
-  @doc "Returns true when the scope may perform `action` on `resource`."
-  @spec can?(Scope.t() | nil, action(), resource()) :: boolean()
-  def can?(%Scope{user: %User{deactivated_at: nil} = user}, action, resource) do
-    allowed?(user, action, resource)
+  @doc "Returns true when the scope may perform the action on the resource."
+  def can?(%Scope{user: %User{deactivated_at: nil}} = scope, action, resource) do
+    allowed?(scope, action, resource)
   end
 
   def can?(_scope, _action, _resource), do: false
 
-  @doc "Like `can?/3`, but returns `:ok` or `{:error, :unauthorized}` for `with` chains."
-  @spec authorize(Scope.t() | nil, action(), resource()) :: :ok | {:error, :unauthorized}
+  @doc "Returns :ok or {:error, :unauthorized} for use in with chains."
   def authorize(scope, action, resource) do
     if can?(scope, action, resource), do: :ok, else: {:error, :unauthorized}
   end
 
-  ## Workspace
+  @membership_roles [:admin, :member, :observer]
 
-  defp allowed?(%User{role: role}, :view_members, :workspace),
-    do: role in [:owner, :admin, :member, :observer]
+  defp allowed?(%Scope{user: %User{role: :owner}}, action, :system)
+       when action in [:manage_workspaces, :manage_users, :view_all_audit_log],
+       do: true
 
-  defp allowed?(%User{role: role}, action, :workspace)
-       when action in [:manage_members, :invite, :view_audit_log],
-       do: role in [:owner, :admin]
+  defp allowed?(%Scope{user: %User{id: id}}, action, %User{id: id})
+       when action in [:change_role, :deactivate, :reactivate],
+       do: false
 
-  defp allowed?(%User{role: :owner}, action, :workspace)
+  defp allowed?(%Scope{user: %User{role: :owner}}, action, %User{})
+       when action in [:change_role, :deactivate, :reactivate],
+       do: true
+
+  defp allowed?(
+         %Scope{workspace: %Settings{archived_at: nil}, role: role} = scope,
+         action,
+         resource
+       )
+       when role in @membership_roles,
+       do: workspace_allowed?(scope, action, resource)
+
+  defp allowed?(_scope, _action, _resource), do: false
+
+  defp workspace_allowed?(_scope, action, :workspace)
+       when action in [:view_members, :view_analytics, :access_workspace, :manage_notifications],
+       do: true
+
+  defp workspace_allowed?(%Scope{role: :admin}, action, :workspace)
+       when action in [:manage_members, :invite, :view_audit_log, :view_restricted],
+       do: true
+
+  defp workspace_allowed?(%Scope{user: %User{role: :owner}}, action, :workspace)
        when action in [:manage_workspace, :transfer_ownership],
        do: true
 
-  defp allowed?(%User{role: role}, :upload_document, :workspace),
-    do: role in [:owner, :admin, :member]
+  defp workspace_allowed?(%Scope{role: role}, action, :workspace)
+       when action in [:upload_document, :create_room],
+       do: role in [:admin, :member]
 
-  defp allowed?(%User{}, :view_analytics, :workspace), do: true
+  defp workspace_allowed?(%Scope{user: %User{role: :owner}}, :assign_role, :owner), do: true
 
-  ## Assigning roles (inviting, or changing someone's role)
+  defp workspace_allowed?(%Scope{role: :admin}, :assign_role, role)
+       when role in @membership_roles,
+       do: true
 
-  defp allowed?(%User{role: :owner}, :assign_role, role) when is_atom(role),
-    do: role in User.roles()
+  defp workspace_allowed?(
+         %Scope{role: :admin, user: %User{id: actor}, workspace: %Settings{id: workspace_id}},
+         :manage_membership,
+         {%Membership{workspace_id: workspace_id, user_id: target}, %User{id: target, role: role}}
+       ),
+       do: actor != target and role != :owner
 
-  defp allowed?(%User{role: :admin}, :assign_role, role) when is_atom(role),
-    do: role in [:admin, :member, :observer]
+  defp workspace_allowed?(
+         %Scope{workspace: %Settings{id: workspace_id}} = scope,
+         :manage_invitation,
+         %Invitation{workspace_id: workspace_id, role: role}
+       ),
+       do: workspace_allowed?(scope, :assign_role, role)
 
-  ## Documents
+  defp workspace_allowed?(
+         %Scope{workspace: %Settings{id: workspace_id}} = scope,
+         action,
+         %Document{workspace_id: workspace_id} = doc
+       ),
+       do: document_allowed?(scope, action, doc)
 
-  defp allowed?(%User{role: role}, :view_document, %Document{}) when role in [:owner, :admin],
-    do: true
+  defp workspace_allowed?(
+         %Scope{workspace: %Settings{id: workspace_id}} = scope,
+         action,
+         %Room{workspace_id: workspace_id} = room
+       ),
+       do: room_allowed?(scope, action, room)
 
-  defp allowed?(%User{} = user, :view_document, %Document{} = doc) do
-    doc.visibility == :workspace or doc.owner_id == user.id or member_role(doc, user) != nil
-  end
+  defp workspace_allowed?(_scope, _action, _resource), do: false
 
-  defp allowed?(%User{role: :observer}, action, %Document{})
-       when action in [:edit_document, :manage_document],
+  defp document_allowed?(%Scope{role: :admin}, action, %Document{})
+       when action in [:view_document, :edit_document, :manage_document, :export_analytics],
+       do: true
+
+  defp document_allowed?(%Scope{user: user}, :view_document, %Document{} = doc),
+    do: doc.visibility == :workspace or doc.owner_id == user.id or member_role(doc, user) != nil
+
+  defp document_allowed?(%Scope{role: :observer}, action, %Document{})
+       when action in [:edit_document, :manage_document, :export_analytics],
        do: false
 
-  defp allowed?(%User{role: role}, action, %Document{})
-       when role in [:owner, :admin] and action in [:edit_document, :manage_document],
-       do: true
-
-  defp allowed?(%User{id: id}, action, %Document{owner_id: id})
+  defp document_allowed?(%Scope{user: %User{id: id}}, action, %Document{owner_id: id})
        when action in [:edit_document, :manage_document],
        do: true
 
-  defp allowed?(%User{} = user, :edit_document, %Document{} = doc),
+  defp document_allowed?(%Scope{user: user}, :edit_document, %Document{} = doc),
     do: member_role(doc, user) == :editor
 
-  # Exports hold viewers' emails and IPs: not for observers.
-  defp allowed?(%User{role: :observer}, :export_analytics, %Document{}), do: false
+  defp document_allowed?(scope, :export_analytics, doc),
+    do: document_allowed?(scope, :view_document, doc)
 
-  defp allowed?(%User{} = user, :export_analytics, %Document{} = doc),
-    do: allowed?(user, :view_document, doc)
+  defp document_allowed?(_scope, _action, _doc), do: false
 
-  ## Rooms
+  defp room_allowed?(%Scope{role: :admin}, action, %Room{})
+       when action in [:view_room, :edit_room, :manage_room],
+       do: true
 
-  defp allowed?(%User{role: role}, :create_room, :workspace),
-    do: role in [:owner, :admin, :member]
-
-  defp allowed?(%User{role: role}, :view_room, %Room{}) when role in [:owner, :admin], do: true
-
-  defp allowed?(%User{id: id}, :view_room, %Room{} = room),
+  defp room_allowed?(%Scope{user: %User{id: id}}, :view_room, %Room{} = room),
     do: room.visibility == :workspace or room.owner_id == id
 
-  defp allowed?(%User{role: :observer}, action, %Room{})
-       when action in [:edit_room, :manage_room],
-       do: false
-
-  defp allowed?(%User{role: role}, action, %Room{})
-       when role in [:owner, :admin] and action in [:edit_room, :manage_room],
-       do: true
-
-  defp allowed?(%User{id: id}, action, %Room{owner_id: id})
+  defp room_allowed?(%Scope{role: :member, user: %User{id: id}}, action, %Room{owner_id: id})
        when action in [:edit_room, :manage_room],
        do: true
 
-  ## Acting on another person
-
-  # Nobody changes their own role or deactivates themselves; owners step down
-  # by transferring ownership, so the workspace is never left without one.
-  defp allowed?(%User{id: id}, action, %User{id: id})
-       when action in [:change_role, :deactivate, :reactivate],
-       do: false
-
-  defp allowed?(%User{role: :owner}, action, %User{})
-       when action in [:change_role, :deactivate, :reactivate],
-       do: true
-
-  # Admins manage members and observers. Admins and owners are managed by owners.
-  defp allowed?(%User{role: :admin}, action, %User{role: target_role})
-       when action in [:change_role, :deactivate, :reactivate],
-       do: target_role in [:member, :observer]
-
-  defp allowed?(_user, _action, _resource), do: false
+  defp room_allowed?(_scope, _action, _room), do: false
 
   defp member_role(%Document{members: members}, %User{id: user_id}) when is_list(members) do
     Enum.find_value(members, fn

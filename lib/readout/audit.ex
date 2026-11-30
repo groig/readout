@@ -11,21 +11,44 @@ defmodule Readout.Audit do
 
   alias Readout.Accounts.{Scope, User}
   alias Readout.Audit.Event
-  alias Readout.{Policy, Repo}
+  alias Readout.{Policy, Repo, Workspace}
 
-  @topic "audit"
+  @system_topic "system:audit"
+  @pending_events {__MODULE__, :pending_events}
 
   # Known actions. Keep in sync with the labels in ReadoutWeb.AuditLabels.
   @actions ~w(
-    workspace.created workspace.updated workspace.ownership_transferred
+    workspace.created workspace.updated workspace.archived workspace.ownership_transferred
+    membership.created membership.updated membership.removed
     invitation.created invitation.resent invitation.revoked invitation.accepted
     user.role_changed user.deactivated user.reactivated
-    document.deleted document.downloaded
+    document.deleted document.downloaded analytics.exported
     link.created link.updated link.enabled link.disabled
     room.created room.deleted
   )
 
   def actions, do: @actions
+
+  @doc "Records audit rows in the transaction and publishes their ids after it succeeds."
+  def transact(fun) do
+    if Process.get(@pending_events) do
+      Repo.transact(fun)
+    else
+      Process.put(@pending_events, [])
+
+      try do
+        result = Repo.transact(fun)
+
+        if match?({:ok, _}, result) do
+          @pending_events |> Process.get() |> Enum.reverse() |> Enum.each(&publish/1)
+        end
+
+        result
+      after
+        Process.delete(@pending_events)
+      end
+    end
+  end
 
   @doc """
   Records an event. `actor` is a scope, a user or nil (the system).
@@ -38,6 +61,7 @@ defmodule Readout.Audit do
       action: action,
       actor_id: actor_user && actor_user.id,
       actor_name: actor_user && User.display_name(actor_user),
+      workspace_id: workspace_id(actor, subject),
       subject_type: subject_type(subject),
       subject_id: subject && Map.get(subject, :id),
       subject_label: subject_label(subject),
@@ -47,9 +71,30 @@ defmodule Readout.Audit do
     }
 
     event = Repo.insert!(struct(Event, attrs))
-    Phoenix.PubSub.broadcast(Readout.PubSub, @topic, {:audit_event, event})
+
+    case Process.get(@pending_events) do
+      nil -> publish(event)
+      events -> Process.put(@pending_events, [event | events])
+    end
+
     event
   end
+
+  defp publish(event) do
+    Phoenix.PubSub.broadcast(Readout.PubSub, @system_topic, {:audit_event, event.id})
+
+    if event.workspace_id do
+      Phoenix.PubSub.broadcast(
+        Readout.PubSub,
+        Workspace.topic(event.workspace_id, "audit"),
+        {:audit_event, event.id}
+      )
+    end
+  end
+
+  defp workspace_id(_actor, %Workspace.Settings{id: id}), do: id
+  defp workspace_id(_actor, %{workspace_id: id}) when is_binary(id), do: id
+  defp workspace_id(actor, _subject), do: Scope.workspace_id(actor)
 
   defp actor_user(%Scope{user: user}), do: user
   defp actor_user(%User{} = user), do: user
@@ -78,8 +123,18 @@ defmodule Readout.Audit do
 
   @doc "Subscribes the caller to new audit events (owners and admins only)."
   def subscribe(%Scope{} = scope) do
-    with :ok <- Policy.authorize(scope, :view_audit_log, :workspace) do
-      Phoenix.PubSub.subscribe(Readout.PubSub, @topic)
+    cond do
+      Policy.can?(scope, :view_all_audit_log, :system) ->
+        Phoenix.PubSub.subscribe(Readout.PubSub, @system_topic)
+
+      Policy.can?(scope, :view_audit_log, :workspace) ->
+        Phoenix.PubSub.subscribe(
+          Readout.PubSub,
+          Workspace.topic(Scope.workspace_id(scope), "audit")
+        )
+
+      true ->
+        {:error, :unauthorized}
     end
   end
 
@@ -95,17 +150,36 @@ defmodule Readout.Audit do
     * `:limit` - defaults to 50
   """
   def list_events(%Scope{} = scope, opts \\ []) do
-    with :ok <- Policy.authorize(scope, :view_audit_log, :workspace) do
+    with {:ok, query} <- visible_events(scope) do
       limit = Keyword.get(opts, :limit, 50)
 
       events =
-        Event
+        query
         |> filter(opts)
+        |> preload(:workspace)
         |> order_by(desc: :inserted_at, desc: :id)
         |> limit(^limit)
         |> Repo.all()
 
       {:ok, events}
+    end
+  end
+
+  def get_event(%Scope{} = scope, id) do
+    with {:ok, _} <- Ecto.UUID.cast(id),
+         {:ok, query} <- visible_events(scope) do
+      Repo.one(from e in query, where: e.id == ^id, preload: :workspace)
+    else
+      _ -> nil
+    end
+  end
+
+  defp visible_events(scope) do
+    if Policy.can?(scope, :view_all_audit_log, :system) do
+      {:ok, Event}
+    else
+      with :ok <- Policy.authorize(scope, :view_audit_log, :workspace),
+           do: {:ok, Workspace.in_scope(Event, scope)}
     end
   end
 

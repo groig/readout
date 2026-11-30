@@ -324,7 +324,7 @@ defmodule ReadoutWeb.ViewerLive do
   def mount(%{"slug" => slug}, session, socket) do
     socket =
       socket
-      |> assign(:workspace, Readout.Workspace.get_settings())
+      |> assign(:workspace, %Readout.Workspace.Settings{})
       |> assign(:page_title, gettext("Shared document"))
       |> assign(gate_error: nil, grant_token: nil, visit: nil, visit_token: nil, tracker: nil)
       |> assign(document: nil, version: nil, access: nil, current_path: "/v/" <> slug)
@@ -352,6 +352,7 @@ defmodule ReadoutWeb.ViewerLive do
       {:ok,
        socket
        |> assign(:link, link)
+       |> assign(:workspace, link.workspace)
        |> assign(:page_title, Link.title(link))
        |> assign(:known_email, known)
        |> assign(:device_id, device_id)
@@ -489,6 +490,7 @@ defmodule ReadoutWeb.ViewerLive do
   defp affects?(%{assigns: %{link: %Link{} = link}}, event, id) do
     case event do
       :room_updated -> link.room_id == id
+      :workspace_updated -> link.workspace_id == id
       _ when link.document_id == id -> true
       _ when is_nil(link.room) -> false
       _ -> Enum.any?(link.room.documents, &(&1.id == id))
@@ -777,34 +779,35 @@ defmodule ReadoutWeb.ViewerLive do
   defp ensure_visit(socket), do: socket
 
   defp track_presence(%{assigns: %{visit: visit, link: link}} = socket) do
-    meta = %{
-      visit_id: visit.id,
-      document_id: socket.assigns.document.id,
-      link_id: link.id,
-      link_name: link.name,
-      email: visit.email,
-      verified: visit.email_verified,
-      country: visit.country,
-      city: visit.city,
-      page: nil,
-      page_count: socket.assigns.version.page_count,
-      started_at: visit.started_at
-    }
+    meta = %{visit_id: visit.id, document_id: visit.document_id, page: nil}
 
-    {:ok, _} = Presence.track(self(), Presence.document_topic(meta.document_id), visit.id, meta)
-    {:ok, _} = Presence.track(self(), Presence.workspace_topic(), visit.id, meta)
+    {:ok, _} =
+      Presence.track(
+        self(),
+        Presence.document_topic(link.workspace_id, meta.document_id),
+        visit.id,
+        meta
+      )
+
+    {:ok, _} = Presence.track(self(), Presence.workspace_topic(link.workspace_id), visit.id, meta)
     assign(socket, :presence_meta, meta)
   end
 
   defp update_presence(
-         %{assigns: %{presence_meta: meta, visit: visit}} = socket,
+         %{assigns: %{presence_meta: meta, visit: visit, link: link}} = socket,
          changes
        ) do
     meta = Map.merge(meta, changes)
 
     if meta != socket.assigns.presence_meta do
-      Presence.update(self(), Presence.document_topic(meta.document_id), visit.id, meta)
-      Presence.update(self(), Presence.workspace_topic(), visit.id, meta)
+      Presence.update(
+        self(),
+        Presence.document_topic(link.workspace_id, meta.document_id),
+        visit.id,
+        meta
+      )
+
+      Presence.update(self(), Presence.workspace_topic(link.workspace_id), visit.id, meta)
     end
 
     assign(socket, :presence_meta, meta)
@@ -812,9 +815,14 @@ defmodule ReadoutWeb.ViewerLive do
 
   defp update_presence(socket, _changes), do: socket
 
-  defp untrack_presence(%{assigns: %{visit: visit, document: document}}) do
-    Presence.untrack(self(), Presence.document_topic(document.id), visit.id)
-    Presence.untrack(self(), Presence.workspace_topic(), visit.id)
+  defp untrack_presence(%{assigns: %{visit: visit, document: document, link: link}}) do
+    Presence.untrack(
+      self(),
+      Presence.document_topic(document.workspace_id, document.id),
+      visit.id
+    )
+
+    Presence.untrack(self(), Presence.workspace_topic(link.workspace_id), visit.id)
   end
 
   defp now, do: System.monotonic_time(:millisecond)

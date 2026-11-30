@@ -87,11 +87,21 @@ defmodule Readout.RoomsTest do
   end
 
   test "room policy" do
+    workspace = %Readout.Workspace.Settings{id: Ecto.UUID.generate()}
+
     s = fn role ->
-      Scope.for_user(%Readout.Accounts.User{id: Ecto.UUID.generate(), role: role})
+      %Scope{
+        user: %Readout.Accounts.User{id: Ecto.UUID.generate()},
+        role: role,
+        workspace: workspace
+      }
     end
 
-    room = %Readout.Rooms.Room{owner_id: Ecto.UUID.generate(), visibility: :restricted}
+    room = %Readout.Rooms.Room{
+      owner_id: Ecto.UUID.generate(),
+      workspace_id: workspace.id,
+      visibility: :restricted
+    }
 
     assert Policy.can?(s.(:admin), :view_room, room)
     refute Policy.can?(s.(:member), :view_room, room)
@@ -102,7 +112,7 @@ defmodule Readout.RoomsTest do
     %Scope{user: me} = mine = s.(:member)
     assert Policy.can?(mine, :manage_room, %{room | owner_id: me.id})
 
-    refute Policy.can?(%Scope{user: %{me | role: :observer}}, :edit_room, %{
+    refute Policy.can?(%{mine | role: :observer}, :edit_room, %{
              room
              | owner_id: me.id
            })

@@ -11,7 +11,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
   on_mount {ReadoutWeb.UserAuth, {:can, :view_members}}
 
   alias Readout.Accounts
-  alias Readout.Accounts.{Invitation, User}
+  alias Readout.Accounts.{Invitation, Membership, Scope, User}
   alias Readout.Policy
   alias ReadoutWeb.UserAuth
 
@@ -67,7 +67,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
           id="member-role-filter"
           value={@filters["role"]}
           prompt={gettext("All roles")}
-          options={for role <- User.roles(), do: {Layouts.role_label(role), role}}
+          options={for role <- Membership.roles(), do: {Layouts.role_label(role), role}}
           wrapper_class="w-40"
         />
         <.input
@@ -99,7 +99,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
           </div>
         </:col>
         <:col :let={{_id, user}} label={gettext("Role")}>
-          <span class="text-sm text-fg">{Layouts.role_label(user.role)}</span>
+          <span class="text-sm text-fg">{Layouts.role_label(user.workspace_role)}</span>
         </:col>
         <:col :let={{_id, user}} label={gettext("Last active")} class="text-fg-muted">
           <.relative_time at={user.last_active_at} scope={@current_scope} />
@@ -117,12 +117,12 @@ defmodule ReadoutWeb.SettingsLive.Members do
                 tooltip={false}
               />
             </:trigger>
-            <:item :if={can?(@current_scope, :change_role, user) and User.active?(user)} label>
+            <:item :if={actions?(@current_scope, user) and User.active?(user)} label>
               {gettext("Change role")}
             </:item>
             <:item
               :for={role <- assignable_roles(@current_scope, user)}
-              :if={can?(@current_scope, :change_role, user) and User.active?(user)}
+              :if={actions?(@current_scope, user) and User.active?(user)}
               icon="hero-arrows-right-left-mini"
               phx-click="change_role"
               phx-value-id={user.id}
@@ -130,23 +130,14 @@ defmodule ReadoutWeb.SettingsLive.Members do
             >
               {gettext("Make %{role}", role: Layouts.role_label(role))}
             </:item>
-            <:item :if={can?(@current_scope, :change_role, user) and User.active?(user)} separator />
+            <:item :if={actions?(@current_scope, user) and User.active?(user)} separator />
             <:item
-              :if={User.active?(user) and can?(@current_scope, :deactivate, user)}
-              icon="hero-no-symbol-mini"
+              icon="hero-user-minus-mini"
               danger
-              phx-click="confirm_deactivate"
+              phx-click="confirm_remove"
               phx-value-id={user.id}
             >
-              {gettext("Deactivate")}
-            </:item>
-            <:item
-              :if={!User.active?(user) and can?(@current_scope, :reactivate, user)}
-              icon="hero-arrow-uturn-left-mini"
-              phx-click="reactivate"
-              phx-value-id={user.id}
-            >
-              {gettext("Reactivate")}
+              {gettext("Remove from workspace")}
             </:item>
           </.dropdown>
         </:action>
@@ -304,26 +295,26 @@ defmodule ReadoutWeb.SettingsLive.Members do
       </.dialog>
 
       <.dialog
-        :if={@confirm_deactivate}
-        id="deactivate-dialog"
+        :if={@confirm_remove}
+        id="remove-member-dialog"
+        title={gettext("Remove from workspace?")}
         show
-        title={gettext("Deactivate %{name}?", name: User.display_name(@confirm_deactivate))}
-        on_close={JS.push("cancel_deactivate")}
+        on_close={JS.push("cancel_remove")}
       >
         <p class="text-sm text-fg-muted">
-          {gettext(
-            "They'll be signed out everywhere right away and won't be able to sign in. Their name stays in the history, and you can reactivate them later."
+          {gettext("%{name} will lose access to this workspace.",
+            name: User.display_name(@confirm_remove)
           )}
         </p>
         <:footer>
-          <.button phx-click={close_dialog("deactivate-dialog")}>{gettext("Cancel")}</.button>
+          <.button phx-click={close_dialog("remove-member-dialog")}>{gettext("Cancel")}</.button>
           <.button
-            id="confirm-deactivate"
+            id="confirm-remove-member"
             variant="danger"
-            phx-click="deactivate"
-            phx-value-id={@confirm_deactivate.id}
+            phx-click="remove_member"
+            phx-value-id={@confirm_remove.id}
           >
-            {gettext("Deactivate")}
+            {gettext("Remove from workspace")}
           </.button>
         </:footer>
       </.dialog>
@@ -341,7 +332,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
      |> assign(:page_title, gettext("Members"))
      |> assign(:can_invite, Policy.can?(scope, :invite, :workspace))
      |> assign(:invite_roles, Enum.filter(User.roles(), &Policy.can?(scope, :assign_role, &1)))
-     |> assign(invite_form: nil, invite_link: nil, confirm_deactivate: nil)
+     |> assign(invite_form: nil, invite_link: nil, confirm_remove: nil)
      |> assign(:mail_enabled, Readout.Mailer.enabled?())
      |> load_invitations()}
   end
@@ -419,105 +410,96 @@ defmodule ReadoutWeb.SettingsLive.Members do
   end
 
   def handle_event("resend", %{"id" => id}, socket) do
-    invitation = Accounts.get_pending_invitation!(id)
+    scope = socket.assigns.current_scope
 
-    case Accounts.resend_invitation(
-           socket.assigns.current_scope,
-           invitation,
-           &url(~p"/invitations/#{&1}")
-         ) do
-      {:ok, {invitation, token}} ->
-        {:noreply,
-         socket
-         |> assign(:invite_link, link_info(invitation, token))
-         |> load_invitations()}
-
-      {:error, _} ->
-        {:noreply, unauthorized(socket)}
+    with %Invitation{} = invitation <- Accounts.get_pending_invitation(scope, id),
+         {:ok, {invitation, token}} <-
+           Accounts.resend_invitation(scope, invitation, &url(~p"/invitations/#{&1}")) do
+      {:noreply,
+       socket |> assign(:invite_link, link_info(invitation, token)) |> load_invitations()}
+    else
+      _ -> {:noreply, unauthorized(socket)}
     end
   end
 
   def handle_event("revoke", %{"id" => id}, socket) do
-    invitation = Accounts.get_pending_invitation!(id)
+    scope = socket.assigns.current_scope
 
-    case Accounts.revoke_invitation(socket.assigns.current_scope, invitation) do
-      {:ok, invitation} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Invitation for %{email} revoked.", email: invitation.email))
-         |> load_invitations()}
-
-      {:error, _} ->
-        {:noreply, unauthorized(socket)}
+    with %Invitation{} = invitation <- Accounts.get_pending_invitation(scope, id),
+         {:ok, invitation} <- Accounts.revoke_invitation(scope, invitation) do
+      {:noreply,
+       socket
+       |> put_flash(:info, gettext("Invitation for %{email} revoked.", email: invitation.email))
+       |> load_invitations()}
+    else
+      _ -> {:noreply, unauthorized(socket)}
     end
   end
 
   ## Members
 
   def handle_event("change_role", %{"id" => id, "role" => role}, socket) do
-    target = Accounts.get_user!(id)
+    scope = socket.assigns.current_scope
 
-    case Accounts.change_role(socket.assigns.current_scope, target, role) do
-      {:ok, {user, tokens}} ->
-        # Their open pages reconnect with the new role.
-        UserAuth.disconnect_sessions(tokens)
+    with %User{} = target <- Accounts.get_member(scope, id),
+         {:ok, {user, tokens}} <- Accounts.change_role(scope, target, role) do
+      UserAuth.disconnect_sessions(tokens)
 
-        {:noreply,
-         socket
-         |> put_flash(
-           :info,
-           gettext("%{name} is now %{role}.",
-             name: User.display_name(user),
-             role: Layouts.role_label(user.role)
-           )
+      {:noreply,
+       socket
+       |> put_flash(
+         :info,
+         gettext("%{name} is now %{role}.",
+           name: User.display_name(user),
+           role: Layouts.role_label(user.workspace_role)
          )
-         |> load_members()}
-
-      {:error, :last_owner} ->
-        {:noreply, put_flash(socket, :error, gettext("The workspace needs at least one owner."))}
-
-      {:error, _} ->
-        {:noreply, unauthorized(socket)}
+       )
+       |> load_members()}
+    else
+      _ -> {:noreply, unauthorized(socket)}
     end
   end
 
-  def handle_event("confirm_deactivate", %{"id" => id}, socket) do
-    {:noreply, assign(socket, :confirm_deactivate, Accounts.get_user!(id))}
-  end
+  def handle_event("confirm_remove", %{"id" => id}, socket) do
+    scope = socket.assigns.current_scope
 
-  def handle_event("cancel_deactivate", _params, socket) do
-    {:noreply, assign(socket, :confirm_deactivate, nil)}
-  end
-
-  def handle_event("deactivate", %{"id" => id}, socket) do
-    target = Accounts.get_user!(id)
-
-    case Accounts.deactivate_user(socket.assigns.current_scope, target) do
-      {:ok, {user, tokens}} ->
-        UserAuth.disconnect_sessions(tokens)
-
-        {:noreply,
-         socket
-         |> assign(:confirm_deactivate, nil)
-         |> put_flash(:info, gettext("%{name} was deactivated.", name: User.display_name(user)))
-         |> load_members()}
-
-      {:error, _} ->
-        {:noreply, socket |> assign(:confirm_deactivate, nil) |> unauthorized()}
+    with %User{} = target <- Accounts.get_member(scope, id),
+         true <- actions?(scope, target) do
+      {:noreply, assign(socket, :confirm_remove, target)}
+    else
+      _ -> {:noreply, unauthorized(socket)}
     end
   end
 
-  def handle_event("reactivate", %{"id" => id}, socket) do
-    target = Accounts.get_user!(id)
+  def handle_event("cancel_remove", _params, socket) do
+    {:noreply, assign(socket, :confirm_remove, nil)}
+  end
 
-    case Accounts.reactivate_user(socket.assigns.current_scope, target) do
-      {:ok, user} ->
+  def handle_event("remove_member", %{"id" => id}, socket) do
+    scope = socket.assigns.current_scope
+    socket = assign(socket, :confirm_remove, nil)
+
+    with %User{} = target <- Accounts.get_member(scope, id),
+         {:ok, {user, tokens}} <- Accounts.remove_member(scope, target) do
+      UserAuth.disconnect_sessions(tokens)
+
+      {:noreply,
+       socket
+       |> put_flash(
+         :info,
+         gettext("%{name} was removed from this workspace.", name: User.display_name(user))
+       )
+       |> load_members()}
+    else
+      {:error, :last_membership} ->
         {:noreply,
-         socket
-         |> put_flash(:info, gettext("%{name} was reactivated.", name: User.display_name(user)))
-         |> load_members()}
+         put_flash(
+           socket,
+           :error,
+           gettext("This person needs at least one workspace membership.")
+         )}
 
-      {:error, _} ->
+      _ ->
         {:noreply, unauthorized(socket)}
     end
   end
@@ -556,7 +538,7 @@ defmodule ReadoutWeb.SettingsLive.Members do
       )
 
     socket
-    |> assign(:counts, Accounts.count_members())
+    |> assign(:counts, Accounts.count_members(scope))
     |> stream(:members, members, reset: true)
   end
 
@@ -572,14 +554,16 @@ defmodule ReadoutWeb.SettingsLive.Members do
     put_flash(socket, :error, gettext("You can't do that."))
   end
 
-  defp can?(scope, action, user), do: Policy.can?(scope, action, user)
-
   defp actions?(scope, user) do
-    Enum.any?([:change_role, :deactivate, :reactivate], &Policy.can?(scope, &1, user))
+    member = %Membership{workspace_id: Scope.workspace_id(scope), user_id: user.id}
+    Policy.can?(scope, :manage_membership, {member, user})
   end
 
   defp assignable_roles(scope, user) do
-    Enum.filter(User.roles(), &(&1 != user.role and Policy.can?(scope, :assign_role, &1)))
+    Enum.filter(
+      Membership.roles(),
+      &(&1 != user.workspace_role and Policy.can?(scope, :assign_role, &1))
+    )
   end
 
   defp member_row_class({_id, user}), do: if(User.active?(user), do: nil, else: "opacity-60")

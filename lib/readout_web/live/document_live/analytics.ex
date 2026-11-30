@@ -389,7 +389,11 @@ defmodule ReadoutWeb.DocumentLive.Analytics do
       document ->
         if connected?(socket) do
           Analytics.subscribe_document(scope, document)
-          Phoenix.PubSub.subscribe(Readout.PubSub, Presence.document_topic(document.id))
+
+          Phoenix.PubSub.subscribe(
+            Readout.PubSub,
+            Presence.document_topic(document.workspace_id, document.id)
+          )
         end
 
         {:ok,
@@ -518,8 +522,7 @@ defmodule ReadoutWeb.DocumentLive.Analytics do
 
   defp load_readers(socket) do
     readers =
-      socket.assigns.document.id
-      |> Presence.readers()
+      Presence.readers(socket.assigns.current_scope, socket.assigns.document.id)
       |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
 
     assign(socket, readers: readers, live_ids: MapSet.new(readers, & &1.visit_id))

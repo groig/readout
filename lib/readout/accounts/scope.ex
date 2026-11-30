@@ -10,20 +10,32 @@ defmodule Readout.Accounts.Scope do
 
   alias Readout.Accounts.User
 
-  defstruct user: nil, locale: "en", timezone: "Etc/UTC"
+  alias Readout.Workspace
+  alias Readout.Workspace.Settings
 
-  @type t :: %__MODULE__{user: User.t() | nil, locale: String.t(), timezone: String.t()}
+  defstruct user: nil, workspace: nil, role: nil, locale: "en", timezone: "Etc/UTC"
+
+  @type t :: %__MODULE__{
+          user: User.t() | nil,
+          workspace: %Settings{} | nil,
+          role: :admin | :member | :observer | nil,
+          locale: String.t(),
+          timezone: String.t()
+        }
 
   @doc """
   Creates a scope for the given user.
 
   Returns nil if no user is given.
   """
-  def for_user(%User{} = user) do
+  def for_user(user, preferred_id \\ nil)
+
+  def for_user(%User{} = user, preferred_id) do
     %__MODULE__{user: user, timezone: user.timezone || "Etc/UTC"}
+    |> Workspace.resolve(preferred_id)
   end
 
-  def for_user(nil), do: nil
+  def for_user(nil, _preferred_id), do: nil
 
   @doc "Sets the resolved UI locale."
   def put_locale(%__MODULE__{} = scope, locale), do: %{scope | locale: locale}
@@ -42,7 +54,13 @@ defmodule Readout.Accounts.Scope do
 
   def put_browser_timezone(nil, _), do: nil
 
-  @doc "The role of the scope's user, or nil."
-  def role(%__MODULE__{user: %User{role: role}}), do: role
+  @doc "The effective workspace role."
+  def role(%__MODULE__{role: role}), do: role
   def role(_), do: nil
+
+  def workspace_id(%__MODULE__{workspace: %Settings{id: id}}), do: id
+  def workspace_id(_), do: nil
+
+  def display_role(%__MODULE__{user: %User{role: :owner}}), do: :owner
+  def display_role(scope), do: role(scope)
 end

@@ -10,31 +10,30 @@ defmodule Readout.Documents do
   import Ecto.Query, warn: false
 
   alias Readout.Accounts.{Scope, User}
-  alias Readout.{Audit, Policy, Repo, Storage}
+  alias Readout.{Accounts, Audit, Policy, Repo, Storage, Workspace}
   alias Readout.Documents.{Document, FileType, Member, Page, ProcessVersion, Version}
 
-  @topic "documents"
+  # Subscribers receive ids and look them up through their scope.
+  def subscribe(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :access_workspace, :workspace),
+         do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(Scope.workspace_id(scope)))
+  end
 
-  ## PubSub
-  #
-  # Messages carry ids only; subscribers re-read through their own scope, so a
-  # broadcast never leaks a document someone can't see.
+  def topic(workspace_id), do: Workspace.topic(workspace_id, "documents")
+  def topic(workspace_id, id), do: topic(workspace_id) <> ":" <> id
 
-  def subscribe(%Scope{}), do: Phoenix.PubSub.subscribe(Readout.PubSub, @topic)
-
-  def subscribe_document(%Scope{}, %Document{id: id}),
-    do: Phoenix.PubSub.subscribe(Readout.PubSub, "#{@topic}:#{id}")
-
-  defp broadcast(%Document{id: id}, event), do: broadcast(id, event)
-
-  defp broadcast(document_id, event) when is_binary(document_id) do
-    message = {event, document_id}
-    Phoenix.PubSub.broadcast(Readout.PubSub, @topic, message)
-    Phoenix.PubSub.broadcast(Readout.PubSub, "#{@topic}:#{document_id}", message)
+  defp broadcast(%Document{id: id, workspace_id: workspace_id}, event) do
+    message = {event, id}
+    Phoenix.PubSub.broadcast(Readout.PubSub, topic(workspace_id), message)
+    Phoenix.PubSub.broadcast(Readout.PubSub, topic(workspace_id, id), message)
   end
 
   @doc "Tells subscribers a document changed (e.g. its links)."
-  def notify(document_id), do: broadcast(document_id, :document_updated)
+  def notify(%Document{} = document), do: broadcast(document, :document_updated)
+
+  defp notify_version(%Version{document_id: id}) do
+    Document |> Repo.get!(id) |> notify()
+  end
 
   ## Configuration
 
@@ -53,8 +52,7 @@ defmodule Readout.Documents do
     * `:sort` - `"recent"` (default, last updated), `"title"` or `"created"`
   """
   def list_documents(%Scope{} = scope, opts \\ []) do
-    base()
-    |> visible_to(scope)
+    visible_query(scope)
     |> search(opts[:query])
     |> sort(opts[:sort])
     |> preload([:owner, :members, :current_version])
@@ -62,21 +60,22 @@ defmodule Readout.Documents do
     |> put_latest_versions()
   end
 
-  # Admins and owners see everything; others see workspace documents plus the
-  # restricted ones they own or were added to.
-  defp visible_to(query, %Scope{user: %User{role: role}}) when role in [:owner, :admin] do
-    where(query, [d], is_nil(d.deleted_at))
-  end
+  @doc false
+  def visible_query(%Scope{user: %User{id: user_id}} = scope) do
+    query = from d in base(), where: is_nil(d.deleted_at)
+    query = Workspace.in_scope(query, scope)
 
-  defp visible_to(query, %Scope{user: %User{id: user_id}}) do
-    from d in query,
-      where: is_nil(d.deleted_at),
-      where:
-        d.visibility == :workspace or d.owner_id == ^user_id or
-          exists(
-            from m in Member,
-              where: m.document_id == parent_as(:document).id and m.user_id == ^user_id
-          )
+    if Policy.can?(scope, :view_restricted, :workspace) do
+      query
+    else
+      from d in query,
+        where:
+          d.visibility == :workspace or d.owner_id == ^user_id or
+            exists(
+              from m in Member,
+                where: m.document_id == parent_as(:document).id and m.user_id == ^user_id
+            )
+    end
   end
 
   defp search(query, text) when is_binary(text) do
@@ -159,7 +158,7 @@ defmodule Readout.Documents do
   def get_document(%Scope{} = scope, id) do
     with {:ok, _} <- Ecto.UUID.cast(id),
          %Document{} = doc <-
-           Repo.one(from d in base(), where: d.id == ^id and is_nil(d.deleted_at)),
+           Repo.one(from d in visible_query(scope), where: d.id == ^id),
          doc =
            Repo.preload(doc, [:owner, :current_version, members: :user, versions: :uploaded_by]),
          true <- Policy.can?(scope, :view_document, doc) do
@@ -193,6 +192,7 @@ defmodule Readout.Documents do
           Repo.insert!(%Document{
             title: Document.title_from_filename(filename),
             owner_id: user.id,
+            workspace_id: Scope.workspace_id(scope),
             visibility: :workspace
           })
 
@@ -292,7 +292,8 @@ defmodule Readout.Documents do
 
   @doc "Queues a failed version for another try."
   def retry_version(%Scope{} = scope, %Document{} = document, %Version{status: :failed} = version) do
-    with :ok <- Policy.authorize(scope, :edit_document, document) do
+    with :ok <- Policy.authorize(scope, :edit_document, document),
+         true <- version.document_id == document.id || {:error, :unauthorized} do
       {:ok, version} =
         version |> Ecto.Changeset.change(status: :pending, error: nil) |> Repo.update()
 
@@ -307,7 +308,7 @@ defmodule Readout.Documents do
   @doc false
   def mark_processing(%Version{} = version) do
     version = version |> Ecto.Changeset.change(status: :processing) |> Repo.update!()
-    broadcast(version.document_id, :document_updated)
+    notify_version(version)
     version
   end
 
@@ -354,7 +355,7 @@ defmodule Readout.Documents do
       {:ok, version}
     end)
     |> tap(fn {:ok, v} ->
-      broadcast(v.document_id, :document_updated)
+      notify_version(v)
       Readout.Notifications.version_processed(v)
     end)
   end
@@ -366,7 +367,7 @@ defmodule Readout.Documents do
       |> Ecto.Changeset.change(status: :failed, error: String.slice(message, 0, 2000))
       |> Repo.update!()
 
-    broadcast(version.document_id, :document_updated)
+    notify_version(version)
     Readout.Notifications.version_processed(version)
     version
   end
@@ -396,7 +397,9 @@ defmodule Readout.Documents do
   @doc "Adds someone to a document (or changes their role on it)."
   def put_member(%Scope{} = scope, %Document{} = document, %User{} = user, role) do
     with :ok <- Policy.authorize(scope, :manage_document, document),
-         :ok <- if(user.id == document.owner_id, do: {:error, :owner}, else: :ok) do
+         :ok <- if(user.id == document.owner_id, do: {:error, :owner}, else: :ok),
+         true <-
+           Accounts.workspace_access?(user, document.workspace_id) || {:error, :unauthorized} do
       %Member{document_id: document.id, user_id: user.id}
       |> Member.changeset(%{role: role})
       |> Repo.insert(

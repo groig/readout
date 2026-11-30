@@ -13,24 +13,31 @@ defmodule Readout.Analytics do
   alias Readout.Analytics.PageView
   alias Readout.Documents.{Document, Version}
   alias Readout.Links.{Link, Visit}
-  alias Readout.{Documents, Policy, Repo}
-
-  @topic "analytics"
+  alias Readout.{Documents, Policy, Repo, Workspace}
 
   ## Live events
 
-  def subscribe(%Scope{}), do: Phoenix.PubSub.subscribe(Readout.PubSub, @topic)
+  def subscribe(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :view_analytics, :workspace),
+         do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(Scope.workspace_id(scope)))
+  end
 
   def subscribe_document(%Scope{} = scope, %Document{} = doc) do
-    if Policy.can?(scope, :view_document, doc),
-      do: Phoenix.PubSub.subscribe(Readout.PubSub, "#{@topic}:#{doc.id}")
+    with :ok <- Policy.authorize(scope, :view_document, doc),
+         do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(doc.workspace_id, doc.id))
   end
+
+  defp topic(workspace_id), do: Workspace.topic(workspace_id, "analytics")
+  defp topic(workspace_id, doc_id), do: topic(workspace_id) <> ":" <> doc_id
 
   @doc false
   def broadcast(event, %Visit{id: id, document_id: doc_id}) do
+    workspace_id =
+      Repo.one!(from d in Document, where: d.id == ^doc_id, select: d.workspace_id)
+
     message = {:analytics, event, %{visit_id: id, document_id: doc_id}}
-    Phoenix.PubSub.broadcast(Readout.PubSub, @topic, message)
-    Phoenix.PubSub.broadcast(Readout.PubSub, "#{@topic}:#{doc_id}", message)
+    Phoenix.PubSub.broadcast(Readout.PubSub, topic(workspace_id), message)
+    Phoenix.PubSub.broadcast(Readout.PubSub, topic(workspace_id, doc_id), message)
   end
 
   ## Recording
@@ -188,6 +195,7 @@ defmodule Readout.Analytics do
   """
   def time_per_page(%Scope{} = scope, %Document{} = doc, %Version{} = version, opts \\ []) do
     authorize!(scope, doc)
+    if version.document_id != doc.id, do: raise(ArgumentError, "unauthorized")
     {from, _} = range_bounds(opts[:range])
     visit_query = visits(doc, Keyword.put(opts, :version_id, version.id)) |> since(from)
     total = Repo.aggregate(visit_query, :count)
@@ -311,7 +319,7 @@ defmodule Readout.Analytics do
   `:version_id`.
   """
   def export_visits(%Scope{} = scope, %Document{} = doc, opts \\ []) do
-    authorize!(scope, doc)
+    unless Policy.can?(scope, :export_analytics, doc), do: raise(ArgumentError, "unauthorized")
     {from, _} = range_bounds(opts[:range])
 
     page_views = from(p in PageView, order_by: p.page)
@@ -327,7 +335,10 @@ defmodule Readout.Analytics do
   @doc "One visit with its pages in the order they were first seen."
   def get_visit(%Scope{} = scope, id) do
     with {:ok, _} <- Ecto.UUID.cast(id),
-         %Visit{} = visit <- Repo.get(Visit, id) |> Repo.preload([:link, :page_views]),
+         %Visit{} = visit <-
+           Repo.one(
+             from v in visible_visits(scope), where: v.id == ^id, preload: [:link, :page_views]
+           ),
          %Document{} = doc <- Documents.get_document(scope, visit.document_id) do
       %{visit | document: doc}
     else
@@ -417,9 +428,8 @@ defmodule Readout.Analytics do
   @doc "Recent visits across visible documents (the activity feed)."
   def recent_activity(%Scope{} = scope, document_ids, opts \\ []) do
     ids = MapSet.to_list(document_ids)
-    _ = scope
 
-    from(v in Visit,
+    from(v in visible_visits(scope),
       where: v.document_id in ^ids,
       order_by: [desc: v.started_at],
       limit: ^Keyword.get(opts, :limit, 40),
@@ -429,14 +439,27 @@ defmodule Readout.Analytics do
   end
 
   @doc "A single visit for the feed, if its document is visible."
-  def feed_visit(document_ids, visit_id) do
-    case Repo.get(Visit, visit_id) do
-      %Visit{document_id: doc_id} = v ->
-        if MapSet.member?(document_ids, doc_id), do: Repo.preload(v, [:link, :document])
+  def feed_visit(%Scope{} = scope, document_ids, visit_id) do
+    case live_visits(scope, [visit_id]) do
+      [%Visit{document_id: doc_id} = visit] ->
+        if MapSet.member?(document_ids, doc_id), do: visit
 
-      nil ->
+      [] ->
         nil
     end
+  end
+
+  @doc "Fetches reading activity through the caller's current document permissions."
+  def live_visits(%Scope{} = scope, visit_ids) do
+    ids = for {:ok, id} <- Enum.map(visit_ids, &Ecto.UUID.cast/1), do: id
+
+    from(v in visible_visits(scope), where: v.id in ^ids, preload: [:link, :document])
+    |> Repo.all()
+  end
+
+  defp visible_visits(scope) do
+    ids = from d in Documents.visible_query(scope), select: d.id
+    from v in Visit, where: v.document_id in subquery(ids)
   end
 
   ## Helpers

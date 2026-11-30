@@ -12,18 +12,21 @@ defmodule Readout.Accounts do
 
   import Ecto.Query, warn: false
 
-  alias Readout.{Audit, Policy, Repo}
-  alias Readout.Accounts.{Invitation, Scope, User, UserNotifier, UserToken}
+  alias Readout.{Audit, Policy, Repo, Workspace}
+  alias Readout.Accounts.{Invitation, Membership, Scope, User, UserNotifier, UserToken}
 
-  @members_topic "workspace:members"
+  @doc "Subscribes to member and invitation changes in the current workspace."
+  def subscribe_members(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :view_members, :workspace),
+         do:
+           Phoenix.PubSub.subscribe(
+             Readout.PubSub,
+             Workspace.topic(Scope.workspace_id(scope), "members")
+           )
+  end
 
-  ## PubSub
-
-  @doc "Subscribes to member and invitation changes."
-  def subscribe_members(%Scope{}), do: Phoenix.PubSub.subscribe(Readout.PubSub, @members_topic)
-
-  defp broadcast_members(message) do
-    Phoenix.PubSub.broadcast(Readout.PubSub, @members_topic, message)
+  defp broadcast_members(workspace_id, message) do
+    Phoenix.PubSub.broadcast(Readout.PubSub, Workspace.topic(workspace_id, "members"), message)
   end
 
   ## Database getters
@@ -60,7 +63,7 @@ defmodule Readout.Accounts do
   exists, so the setup screen can't be replayed.
   """
   def bootstrap_owner(attrs) do
-    Repo.transact(fn ->
+    Audit.transact(fn ->
       # Serialise concurrent first-run submissions.
       Repo.query!("SELECT pg_advisory_xact_lock(hashtext('readout:bootstrap'))")
 
@@ -68,8 +71,8 @@ defmodule Readout.Accounts do
         {:error, :already_set_up}
       else
         with {:ok, user} <- %User{} |> User.create_changeset(attrs, :owner) |> Repo.insert() do
-          Readout.Workspace.get_settings()
-          Audit.log(user, "workspace.created", user)
+          scope = Scope.for_user(user)
+          Audit.log(scope, "workspace.created", scope.workspace)
           {:ok, user}
         end
       end
@@ -78,24 +81,38 @@ defmodule Readout.Accounts do
 
   ## Members
 
-  @doc """
-  Lists members.
-
-  ## Options
-
-    * `:query` - matches name or email
-    * `:role` - `"owner"`, `"admin"`, `"member"` or `"observer"`
-    * `:status` - `"active"` or `"deactivated"`
-  """
+  @doc "Lists the current workspace's members and their workspace roles."
   def list_members(%Scope{} = scope, opts \\ []) do
     if Policy.can?(scope, :view_members, :workspace) do
-      User
+      scope
+      |> member_query()
       |> filter_members(opts)
       |> order_by([u], asc: fragment("lower(coalesce(nullif(?, ''), ?))", u.name, u.email))
+      |> select_merge([_u, m], %{workspace_role: m.role})
       |> Repo.all()
     else
       []
     end
+  end
+
+  def get_member(%Scope{} = scope, id) do
+    with :ok <- Policy.authorize(scope, :view_members, :workspace),
+         {:ok, _} <- Ecto.UUID.cast(id) do
+      from([u, m] in member_query(scope),
+        where: u.id == ^id,
+        select_merge: %{workspace_role: m.role}
+      )
+      |> Repo.one()
+    else
+      _ -> nil
+    end
+  end
+
+  defp member_query(scope) do
+    from u in User,
+      join: m in Membership,
+      on: m.user_id == u.id and m.workspace_id == ^Scope.workspace_id(scope),
+      where: u.role != :owner
   end
 
   defp filter_members(query, opts) do
@@ -104,10 +121,10 @@ defmodule Readout.Accounts do
         pattern = "%" <> Audit.escape_like(String.trim(text)) <> "%"
         where(q, [u], ilike(u.name, ^pattern) or ilike(u.email, ^pattern))
 
-      {:role, role}, q when is_binary(role) and role != "" ->
-        case Enum.find(User.roles(), &(Atom.to_string(&1) == role)) do
+      {:role, role}, q when role not in [nil, ""] ->
+        case parse_membership_role(role) do
           nil -> q
-          role -> where(q, [u], u.role == ^role)
+          role -> where(q, [_u, m], m.role == ^role)
         end
 
       {:status, "active"}, q ->
@@ -121,88 +138,223 @@ defmodule Readout.Accounts do
     end)
   end
 
-  @doc "Counts members by status, for the filter chips."
-  def count_members do
-    from(u in User,
-      select: %{
-        total: count(u.id),
-        active: filter(count(u.id), is_nil(u.deactivated_at)),
-        deactivated: filter(count(u.id), not is_nil(u.deactivated_at))
-      }
-    )
-    |> Repo.one()
-  end
-
-  @doc """
-  Changes a member's role.
-
-  Returns the target's session tokens so their open LiveViews can be
-  disconnected; they reconnect with the new role.
-  """
-  def change_role(%Scope{} = scope, %User{} = target, role) when is_atom(role) do
-    with :ok <- Policy.authorize(scope, :change_role, target),
-         :ok <- Policy.authorize(scope, :assign_role, role),
-         :ok <- ensure_owner_remains(target, role) do
-      if target.role == role do
-        {:ok, {target, []}}
-      else
-        Repo.transact(fn ->
-          with {:ok, user} <- target |> User.role_changeset(role) |> Repo.update() do
-            Audit.log(scope, "user.role_changed", user, %{from: target.role, to: role})
-            {:ok, {user, session_tokens(user)}}
-          end
-        end)
-        |> tap(&broadcast_ok(&1, :member_updated))
-      end
+  def count_members(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :view_members, :workspace) do
+      from(u in member_query(scope),
+        select: %{
+          total: count(u.id),
+          active: filter(count(u.id), is_nil(u.deactivated_at)),
+          deactivated: filter(count(u.id), not is_nil(u.deactivated_at))
+        }
+      )
+      |> Repo.one()
     end
   end
 
-  def change_role(%Scope{} = scope, %User{} = target, role) when is_binary(role) do
-    case Enum.find(User.roles(), &(Atom.to_string(&1) == role)) do
+  @doc "Checks whether an active person can enter a specific workspace."
+  def workspace_access?(%User{} = user, workspace_id) do
+    match?({:ok, %Scope{}}, Workspace.select(%Scope{user: user}, workspace_id))
+  end
+
+  def change_role(%Scope{} = scope, %User{id: id}, role) do
+    update_local_membership(scope, id, role)
+  end
+
+  def remove_member(%Scope{} = scope, %User{id: id}) do
+    update_local_membership(scope, id, :remove)
+  end
+
+  defp update_local_membership(scope, user_id, operation) do
+    with :ok <- Policy.authorize(scope, :manage_members, :workspace) do
+      workspace_id = Scope.workspace_id(scope)
+
+      change_membership(scope, workspace_id, user_id, operation, fn user, membership ->
+        with %Membership{} <- membership || {:error, :unauthorized},
+             :ok <- Policy.authorize(scope, :manage_membership, {membership, user}) do
+          :ok
+        end
+      end)
+    end
+  end
+
+  ## System-wide user administration
+
+  def list_users(%Scope{} = scope, opts \\ []) do
+    with :ok <- Policy.authorize(scope, :manage_users, :system) do
+      User
+      |> filter_members(Keyword.delete(opts, :role))
+      |> order_by(asc: :email)
+      |> preload(memberships: :workspace)
+      |> Repo.all()
+    else
+      _ -> []
+    end
+  end
+
+  def get_system_user(%Scope{} = scope, id) do
+    with :ok <- Policy.authorize(scope, :manage_users, :system),
+         {:ok, _} <- Ecto.UUID.cast(id),
+         do: Repo.get(User, id),
+         else: (_ -> nil)
+  end
+
+  def put_membership(%Scope{} = scope, workspace_id, user_id, role) do
+    with :ok <- Policy.authorize(scope, :manage_users, :system),
+         {:ok, selected} <- Workspace.select(scope, workspace_id) do
+      change_membership(selected, workspace_id, user_id, role, fn _user, _membership -> :ok end)
+    end
+  end
+
+  def remove_membership(%Scope{} = scope, workspace_id, user_id) do
+    with :ok <- Policy.authorize(scope, :manage_users, :system) do
+      change_membership(scope, workspace_id, user_id, :remove, fn _user, membership ->
+        if membership, do: :ok, else: {:error, :not_found}
+      end)
+    end
+  end
+
+  defp change_membership(scope, workspace_id, user_id, operation, authorize) do
+    with {:ok, _} <- Ecto.UUID.cast(workspace_id),
+         {:ok, _} <- Ecto.UUID.cast(user_id),
+         {:ok, role} <- membership_operation(operation) do
+      Audit.transact(fn ->
+        user = Repo.one(from u in User, where: u.id == ^user_id, lock: "FOR UPDATE")
+        membership = Repo.get_by(Membership, workspace_id: workspace_id, user_id: user_id)
+
+        with %User{} <- user || {:error, :not_found},
+             :ok <- authorize.(user, membership),
+             :ok <- authorize_membership_role(scope, role),
+             {:ok, updated} <- write_membership(scope, user, workspace_id, membership, role) do
+          {:ok, {%{user | workspace_role: updated && updated.role}, session_tokens(user)}}
+        end
+      end)
+      |> tap(fn
+        {:ok, _} -> broadcast_members(workspace_id, {:member_updated, user_id})
+        _ -> :ok
+      end)
+    else
+      :error -> {:error, :not_found}
+      error -> error
+    end
+  end
+
+  defp membership_operation(:remove), do: {:ok, :remove}
+
+  defp membership_operation(role) do
+    case parse_membership_role(role) do
       nil -> {:error, :invalid_role}
-      role -> change_role(scope, target, role)
+      role -> {:ok, role}
     end
   end
 
-  # The actor can never target themselves, and an owner actor is always active,
-  # so this holds by construction. Kept as a guard against future changes.
-  defp ensure_owner_remains(%User{role: :owner} = target, new_role) when new_role != :owner do
-    other_owners =
-      Repo.aggregate(
-        from(u in User,
-          where: u.role == :owner and is_nil(u.deactivated_at) and u.id != ^target.id
-        ),
-        :count
+  defp parse_membership_role(role) do
+    Enum.find(Membership.roles(), &(&1 == role or Atom.to_string(&1) == role))
+  end
+
+  defp authorize_membership_role(_scope, :remove), do: :ok
+  defp authorize_membership_role(scope, role), do: Policy.authorize(scope, :assign_role, role)
+
+  defp write_membership(scope, user, workspace_id, membership, :remove) do
+    if user.role == :owner or
+         Repo.exists?(
+           from m in Membership,
+             where: m.user_id == ^user.id and m.workspace_id != ^workspace_id
+         ) do
+      Repo.delete!(membership)
+
+      documents =
+        from d in Readout.Documents.Document, where: d.workspace_id == ^workspace_id, select: d.id
+
+      Repo.delete_all(
+        from m in Readout.Documents.Member,
+          where: m.user_id == ^user.id and m.document_id in subquery(documents)
       )
 
-    if other_owners > 0, do: :ok, else: {:error, :last_owner}
+      Repo.delete_all(
+        from s in Readout.Notifications.Subscription,
+          where: s.user_id == ^user.id and s.workspace_id == ^workspace_id
+      )
+
+      Audit.log(scope, "membership.removed", membership, %{
+        email: user.email,
+        from: membership.role
+      })
+
+      {:ok, nil}
+    else
+      {:error, :last_membership}
+    end
+  end
+
+  defp write_membership(_scope, _user, _workspace_id, %Membership{role: role} = membership, role),
+    do: {:ok, membership}
+
+  defp write_membership(scope, user, workspace_id, membership, role) do
+    changeset =
+      (membership || %Membership{user_id: user.id, workspace_id: workspace_id})
+      |> Membership.changeset(role)
+
+    with {:ok, updated} <- Repo.insert_or_update(changeset) do
+      action = if membership, do: "membership.updated", else: "membership.created"
+
+      Audit.log(scope, action, updated, %{
+        email: user.email,
+        from: membership && membership.role,
+        to: role
+      })
+
+      {:ok, updated}
+    end
+  end
+
+  @doc "Changes whether a person is a system owner."
+  def set_owner(%Scope{} = scope, %User{id: id}, owner?) when is_boolean(owner?) do
+    global_user_change(scope, id, :change_role, fn target ->
+      role = if owner?, do: :owner, else: :member
+
+      with :ok <- ensure_owner_remains(target, role),
+           :ok <- ensure_membership_for_role(target, role),
+           {:ok, user} <- target |> User.role_changeset(role) |> Repo.update() do
+        Audit.log(system_scope(scope), "user.role_changed", user, %{from: target.role, to: role})
+        {:ok, {user, session_tokens(user)}}
+      end
+    end)
+  end
+
+  defp ensure_membership_for_role(%User{id: id}, :member) do
+    if Repo.exists?(from m in Membership, where: m.user_id == ^id),
+      do: :ok,
+      else: {:error, :last_membership}
+  end
+
+  defp ensure_membership_for_role(_target, _role), do: :ok
+
+  defp ensure_owner_remains(%User{role: :owner} = target, role) when role != :owner do
+    if Repo.exists?(
+         from u in User,
+           where: u.role == :owner and is_nil(u.deactivated_at) and u.id != ^target.id
+       ),
+       do: :ok,
+       else: {:error, :last_owner}
   end
 
   defp ensure_owner_remains(_target, _role), do: :ok
 
-  @doc """
-  Deactivates a member: they can't sign in, and every session is deleted.
-
-  Returns the deleted session tokens so the caller can disconnect open
-  LiveViews (`ReadoutWeb.UserAuth.disconnect_sessions/1`). The user is never
-  deleted, so history keeps their name.
-  """
-  def deactivate_user(%Scope{} = scope, %User{} = target) do
-    with :ok <- Policy.authorize(scope, :deactivate, target),
-         :ok <- ensure_owner_remains(target, :deactivated) do
-      Repo.transact(fn ->
-        changeset = Ecto.Changeset.change(target, deactivated_at: DateTime.utc_now(:second))
-
-        with {:ok, user} <- Repo.update(changeset) do
-          tokens = Repo.all_by(UserToken, user_id: user.id)
-          Repo.delete_all(from(t in UserToken, where: t.user_id == ^user.id))
-          revoke_open_invitations_for(user.email)
-          Audit.log(scope, "user.deactivated", user)
-          {:ok, {user, tokens}}
-        end
-      end)
-      |> tap(&broadcast_ok(&1, :member_updated))
-    end
+  @doc "Deactivates an account and returns its deleted tokens for live disconnect."
+  def deactivate_user(%Scope{} = scope, %User{id: id}) do
+    global_user_change(scope, id, :deactivate, fn target ->
+      with :ok <- ensure_owner_remains(target, :deactivated),
+           {:ok, user} <-
+             target
+             |> Ecto.Changeset.change(deactivated_at: DateTime.utc_now(:second))
+             |> Repo.update() do
+        tokens = Repo.all_by(UserToken, user_id: user.id)
+        Repo.delete_all(from t in UserToken, where: t.user_id == ^user.id)
+        revoke_open_invitations_for(user.email)
+        Audit.log(system_scope(scope), "user.deactivated", user)
+        {:ok, {user, tokens}}
+      end
+    end)
   end
 
   defp revoke_open_invitations_for(email) do
@@ -212,228 +364,353 @@ defmodule Readout.Accounts do
     |> Repo.update_all(set: [revoked_at: DateTime.utc_now(:second)])
   end
 
-  @doc "Reactivates a deactivated member."
-  def reactivate_user(%Scope{} = scope, %User{} = target) do
-    with :ok <- Policy.authorize(scope, :reactivate, target),
-         {:ok, user} <- target |> Ecto.Changeset.change(deactivated_at: nil) |> Repo.update() do
-      Audit.log(scope, "user.reactivated", user)
-      broadcast_members({:member_updated, user})
-      {:ok, user}
-    end
+  def reactivate_user(%Scope{} = scope, %User{id: id}) do
+    global_user_change(scope, id, :reactivate, fn target ->
+      with {:ok, user} <- target |> Ecto.Changeset.change(deactivated_at: nil) |> Repo.update() do
+        Audit.log(system_scope(scope), "user.reactivated", user)
+        {:ok, user}
+      end
+    end)
   end
 
-  @doc """
-  Transfers ownership: the target becomes an owner and the caller an admin.
+  defp global_user_change(scope, id, action, update) do
+    Audit.transact(fn ->
+      lock_global_roles()
+      actor = Repo.get(User, scope.user.id)
+      target = Repo.one(from u in User, where: u.id == ^id, lock: "FOR UPDATE")
 
-  Returns the target's session tokens to disconnect.
-  """
-  def transfer_ownership(%Scope{user: actor} = scope, %User{} = target) do
-    with :ok <- Policy.authorize(scope, :transfer_ownership, :workspace),
-         :ok <- validate_transfer_target(actor, target) do
-      Repo.transact(fn ->
-        with {:ok, new_owner} <- target |> User.role_changeset(:owner) |> Repo.update(),
-             {:ok, former} <- actor |> User.role_changeset(:admin) |> Repo.update() do
+      with %User{} <- target || {:error, :not_found},
+           :ok <- Policy.authorize(%{scope | user: actor}, action, target),
+           do: update.(target)
+    end)
+    |> tap(fn
+      {:ok, _} -> broadcast_user_memberships(id)
+      _ -> :ok
+    end)
+  end
+
+  defp lock_global_roles do
+    Repo.query!("SELECT pg_advisory_xact_lock(hashtext('readout:global-roles'))")
+    Repo.query!("SELECT set_config('readout.memberships_managed', 'on', true)")
+  end
+
+  defp system_scope(scope), do: %{scope | workspace: nil, role: nil}
+
+  @doc "Transfers ownership and makes the former owner an admin in the current workspace."
+  def transfer_ownership(%Scope{user: actor} = scope, %User{id: id}) do
+    with :ok <- Policy.authorize(scope, :transfer_ownership, :workspace) do
+      Audit.transact(fn ->
+        lock_global_roles()
+
+        actor = Repo.one!(from u in User, where: u.id == ^actor.id, lock: "FOR UPDATE")
+        target = Repo.one(from u in User, where: u.id == ^id, lock: "FOR UPDATE")
+        workspace_id = Scope.workspace_id(scope)
+
+        with :ok <- Policy.authorize(%{scope | user: actor}, :transfer_ownership, :workspace),
+             %User{deactivated_at: nil} <- target || {:error, :invalid_target},
+             true <- actor.id != target.id || {:error, :invalid_target},
+             membership = Repo.get_by(Membership, user_id: actor.id, workspace_id: workspace_id),
+             {:ok, _} <- write_membership(scope, actor, workspace_id, membership, :admin),
+             {:ok, new_owner} <- target |> User.role_changeset(:owner) |> Repo.update(),
+             {:ok, former} <- actor |> User.role_changeset(:member) |> Repo.update() do
           Audit.log(scope, "workspace.ownership_transferred", new_owner, %{from: actor.email})
-          broadcast_members({:member_updated, former})
           {:ok, {new_owner, session_tokens(new_owner) ++ session_tokens(former)}}
+        else
+          %User{} -> {:error, :invalid_target}
+          error -> error
         end
       end)
-      |> tap(&broadcast_ok(&1, :member_updated))
+      |> tap(fn
+        {:ok, _} ->
+          broadcast_user_memberships(id)
+          broadcast_user_memberships(actor.id)
+
+        _ ->
+          :ok
+      end)
     end
-  end
-
-  defp validate_transfer_target(%User{id: id}, %User{id: id}), do: {:error, :invalid_target}
-
-  defp validate_transfer_target(_actor, %User{} = target) do
-    if User.active?(target), do: :ok, else: {:error, :invalid_target}
   end
 
   defp session_tokens(%User{id: id}), do: Repo.all_by(UserToken, user_id: id, context: "session")
 
-  defp broadcast_ok({:ok, {user, _tokens}} = result, event) do
-    broadcast_members({event, user})
-    result
+  defp broadcast_user_memberships(id) do
+    for workspace_id <-
+          Repo.all(from m in Membership, where: m.user_id == ^id, select: m.workspace_id) do
+      broadcast_members(workspace_id, {:member_updated, id})
+    end
   end
-
-  defp broadcast_ok(result, _event), do: result
 
   ## Invitations
 
-  @doc "Lists pending (not accepted, not revoked) invitations, newest first."
+  @doc "Lists pending invitations in the current workspace, newest first."
   def list_pending_invitations(%Scope{} = scope) do
     if Policy.can?(scope, :invite, :workspace) do
-      from(i in Invitation,
-        where: is_nil(i.accepted_at) and is_nil(i.revoked_at),
-        order_by: [desc: i.inserted_at],
-        preload: [:invited_by]
-      )
+      Invitation
+      |> Workspace.in_scope(scope)
+      |> pending_invitations()
+      |> where([i], i.role != :owner or ^Policy.can?(scope, :assign_role, :owner))
+      |> order_by(desc: :inserted_at)
+      |> preload(:invited_by)
       |> Repo.all()
     else
       []
     end
   end
 
+  defp pending_invitations(query) do
+    where(query, [i], is_nil(i.accepted_at) and is_nil(i.revoked_at))
+  end
+
   def change_invitation(attrs \\ %{}) do
     Invitation.changeset(%Invitation{role: :member}, attrs)
   end
 
-  @doc """
-  Invites someone. Returns `{:ok, {invitation, token}}`; the raw token is only
-  returned here, to build the copyable link.
-  """
+  @doc "Creates an invitation to the current workspace and returns its one-time link token."
   def create_invitation(%Scope{} = scope, attrs, url_fun \\ nil) do
     changeset = change_invitation(attrs)
     role = Ecto.Changeset.get_field(changeset, :role)
 
     with :ok <- Policy.authorize(scope, :invite, :workspace),
          :ok <- Policy.authorize(scope, :assign_role, role),
-         {:ok, changeset} <- validate_not_member(changeset) do
+         :ok <- validate_invitee(scope, changeset) do
       {token, hash} = Invitation.generate_token()
-      now = DateTime.utc_now(:second)
 
-      changeset
-      |> Ecto.Changeset.put_change(:token_hash, hash)
-      |> Ecto.Changeset.put_change(:expires_at, Invitation.new_expiry())
-      |> Ecto.Changeset.put_change(:last_sent_at, now)
-      |> Ecto.Changeset.put_assoc(:invited_by, scope.user)
-      |> Repo.insert()
-      |> case do
-        {:ok, invitation} ->
+      Audit.transact(fn ->
+        with {:ok, invitation} <-
+               changeset
+               |> Ecto.Changeset.change(
+                 workspace_id: scope.workspace.id,
+                 invited_by_id: scope.user.id,
+                 token_hash: hash,
+                 expires_at: Invitation.new_expiry(),
+                 last_sent_at: DateTime.utc_now(:second)
+               )
+               |> Repo.insert() do
           Audit.log(scope, "invitation.created", invitation, %{role: invitation.role})
-          broadcast_members({:invitation_updated, invitation})
-          maybe_email_invitation(scope, invitation, token, url_fun)
           {:ok, {invitation, token}}
-
-        error ->
-          error
-      end
+        end
+      end)
+      |> invitation_sent(scope, url_fun)
     end
   end
 
-  defp validate_not_member(changeset) do
+  defp validate_invitee(scope, changeset) do
     email = Ecto.Changeset.get_field(changeset, :email)
+    user = email && get_user_by_email(email)
+    role = Ecto.Changeset.get_field(changeset, :role)
 
-    cond do
-      not changeset.valid? ->
-        {:error, Map.put(changeset, :action, :insert)}
-
-      email && get_user_by_email(email) ->
-        {:error,
-         changeset
-         |> Ecto.Changeset.add_error(:email, "is already a member")
-         |> Map.put(:action, :insert)}
-
-      true ->
-        {:ok, changeset}
+    if user &&
+         (user.role == :owner or
+            (role != :owner and
+               Repo.exists?(
+                 from m in Membership,
+                   where: m.user_id == ^user.id and m.workspace_id == ^scope.workspace.id
+               ))) do
+      {:error,
+       Ecto.Changeset.add_error(changeset, :email, "is already a member")
+       |> Map.put(:action, :insert)}
+    else
+      :ok
     end
   end
 
-  @doc "Issues a fresh link (and 7 more days) for a pending invitation."
-  def resend_invitation(%Scope{} = scope, %Invitation{} = invitation, url_fun \\ nil) do
-    with :ok <- Policy.authorize(scope, :invite, :workspace),
-         :ok <- Policy.authorize(scope, :assign_role, invitation.role),
-         :ok <- ensure_open(invitation) do
-      {token, hash} = Invitation.generate_token()
+  @doc "Issues a fresh link and expiry for a pending invitation."
+  def resend_invitation(%Scope{} = scope, %Invitation{id: id}, url_fun \\ nil) do
+    {token, hash} = Invitation.generate_token()
 
-      {:ok, invitation} =
-        invitation
-        |> Ecto.Changeset.change(
-          token_hash: hash,
-          expires_at: Invitation.new_expiry(),
-          last_sent_at: DateTime.utc_now(:second)
-        )
-        |> Repo.update()
-
-      Audit.log(scope, "invitation.resent", invitation)
-      broadcast_members({:invitation_updated, invitation})
-      maybe_email_invitation(scope, invitation, token, url_fun)
-      {:ok, {invitation, token}}
+    update_invitation(scope, id, "invitation.resent",
+      token_hash: hash,
+      expires_at: Invitation.new_expiry(),
+      last_sent_at: DateTime.utc_now(:second)
+    )
+    |> case do
+      {:ok, invitation} -> invitation_sent({:ok, {invitation, token}}, scope, url_fun)
+      error -> error
     end
   end
 
-  @doc "Revokes a pending invitation; its link stops working."
-  def revoke_invitation(%Scope{} = scope, %Invitation{} = invitation) do
-    with :ok <- Policy.authorize(scope, :invite, :workspace),
-         :ok <- ensure_open(invitation),
-         {:ok, invitation} <-
-           invitation
-           |> Ecto.Changeset.change(revoked_at: DateTime.utc_now(:second))
-           |> Repo.update() do
-      Audit.log(scope, "invitation.revoked", invitation)
-      broadcast_members({:invitation_updated, invitation})
-      {:ok, invitation}
-    end
+  @doc "Revokes a pending invitation in the current workspace."
+  def revoke_invitation(%Scope{} = scope, %Invitation{id: id}) do
+    update_invitation(scope, id, "invitation.revoked", revoked_at: DateTime.utc_now(:second))
+    |> tap(fn
+      {:ok, invitation} -> broadcast_invitation(invitation)
+      _ -> :ok
+    end)
   end
 
-  # Without SMTP (or a URL builder) the invitation is only a copyable link.
-  defp maybe_email_invitation(%Scope{user: inviter}, invitation, token, url_fun)
-       when is_function(url_fun, 1) do
-    if Readout.Mailer.enabled?() do
-      UserNotifier.deliver_invitation(invitation, url_fun.(token), inviter, %{
+  defp update_invitation(scope, id, action, attrs) do
+    Audit.transact(fn ->
+      with :ok <- Policy.authorize(scope, :invite, :workspace),
+           %Invitation{} = invitation <-
+             Invitation
+             |> Workspace.in_scope(scope)
+             |> pending_invitations()
+             |> where([i], i.id == ^id)
+             |> lock("FOR UPDATE")
+             |> Repo.one() || {:error, :not_pending},
+           :ok <- Policy.authorize(scope, :manage_invitation, invitation),
+           {:ok, updated} <- invitation |> Ecto.Changeset.change(attrs) |> Repo.update() do
+        Audit.log(scope, action, updated)
+        {:ok, updated}
+      end
+    end)
+  end
+
+  defp invitation_sent({:ok, {invitation, token}} = result, scope, url_fun) do
+    broadcast_invitation(invitation)
+
+    if is_function(url_fun, 1) and Readout.Mailer.enabled?() do
+      UserNotifier.deliver_invitation(invitation, url_fun.(token), scope.user, %{
         role: ReadoutWeb.Layouts.role_label(invitation.role),
-        workspace: Readout.Workspace.get_settings().name,
+        workspace: scope.workspace.name,
         expires_on: invitation.expires_at
       })
     end
+
+    result
   end
 
-  defp maybe_email_invitation(_scope, _invitation, _token, _url_fun), do: :ok
+  defp invitation_sent(error, _scope, _url_fun), do: error
 
-  defp ensure_open(%Invitation{accepted_at: nil, revoked_at: nil}), do: :ok
-  defp ensure_open(_), do: {:error, :not_pending}
-
-  @doc "Gets a pending invitation by id (for admin actions)."
-  def get_pending_invitation!(id) do
-    Repo.one!(
-      from i in Invitation, where: i.id == ^id and is_nil(i.accepted_at) and is_nil(i.revoked_at)
-    )
+  defp broadcast_invitation(invitation) do
+    broadcast_members(invitation.workspace_id, {:invitation_updated, invitation.id})
   end
 
-  @doc "Finds a usable (pending, unexpired) invitation from the token in a link."
+  @doc "Fetches an invitation for management in the caller's workspace."
+  def get_pending_invitation(%Scope{} = scope, id) do
+    with {:ok, _} <- Ecto.UUID.cast(id),
+         :ok <- Policy.authorize(scope, :invite, :workspace),
+         %Invitation{} = invitation <-
+           Invitation
+           |> Workspace.in_scope(scope)
+           |> pending_invitations()
+           |> where([i], i.id == ^id)
+           |> Repo.one(),
+         :ok <- Policy.authorize(scope, :manage_invitation, invitation),
+         do: invitation,
+         else: (_ -> nil)
+  end
+
+  @doc "Finds a usable invitation from the raw token."
   def get_invitation_by_token(token) when is_binary(token) do
+    case invitation_by_token(token, false) do
+      %Invitation{} = invitation -> Repo.preload(invitation, :invited_by)
+      nil -> nil
+    end
+  end
+
+  defp invitation_by_token(token, lock?) do
     with hash when is_binary(hash) <- Invitation.hash_encoded(token),
-         %Invitation{} = invitation <- Repo.get_by(Invitation, token_hash: hash),
-         :pending <- Invitation.status(invitation) do
-      Repo.preload(invitation, :invited_by)
+         query = from(i in Invitation, where: i.token_hash == ^hash),
+         query = if(lock?, do: lock(query, "FOR UPDATE"), else: query),
+         %Invitation{} = invitation <- Repo.one(query),
+         :pending <- Invitation.status(invitation),
+         %Workspace.Settings{archived_at: nil} = workspace <-
+           workspace_for_invitation(invitation.workspace_id, lock?) do
+      %{invitation | workspace: workspace}
     else
       _ -> nil
     end
   end
 
-  def change_acceptance(%Invitation{} = invitation, attrs \\ %{}) do
-    User.create_changeset(%User{email: invitation.email}, attrs, invitation.role)
+  defp workspace_for_invitation(id, lock?) do
+    query = from(w in Workspace.Settings, where: w.id == ^id)
+    Repo.one(if(lock?, do: lock(query, "FOR SHARE"), else: query))
   end
 
-  @doc """
-  Accepts an invitation: creates the account (confirmed, with the invited
-  role) and marks the invitation used.
-  """
+  def change_acceptance(%Invitation{} = invitation, attrs \\ %{}) do
+    User.create_changeset(%User{email: invitation.email}, attrs, account_role(invitation.role))
+  end
+
+  @doc "Creates a confirmed account and accepts its invitation in one transaction."
   def accept_invitation(token, attrs) when is_binary(token) do
-    Repo.transact(fn ->
-      with %Invitation{} = invitation <- get_invitation_by_token(token) || {:error, :invalid},
-           # The email comes from the invitation, never from the form.
-           attrs =
-             attrs
-             |> Map.new(fn {k, v} -> {to_string(k), v} end)
-             |> Map.put("email", invitation.email),
+    Audit.transact(fn ->
+      with %Invitation{} = invitation <- invitation_by_token(token, true) || {:error, :invalid},
+           attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end),
+           attrs = Map.put(attrs, "email", invitation.email),
            {:ok, user} <-
-             %User{} |> User.create_changeset(attrs, invitation.role) |> Repo.insert(),
-           {:ok, invitation} <-
-             invitation
-             |> Ecto.Changeset.change(accepted_at: DateTime.utc_now(:second), user_id: user.id)
-             |> Repo.update() do
-        Audit.log(user, "invitation.accepted", invitation, %{role: invitation.role})
-        {:ok, user}
+             %User{last_workspace_id: invitation.workspace_id}
+             |> User.create_changeset(attrs, account_role(invitation.role))
+             |> Repo.insert(),
+           {:ok, user} <- join_invited_workspace(user, invitation) do
+        {:ok, {user, invitation}}
       end
     end)
     |> case do
-      {:ok, user} ->
-        broadcast_members({:member_updated, user})
+      {:ok, {user, invitation}} ->
+        broadcast_acceptance(user, invitation)
         {:ok, user}
 
       error ->
         error
     end
+  end
+
+  @doc "Accepts an invitation on behalf of the authenticated account it was sent to."
+  def accept_existing_invitation(%Scope{user: %User{id: id}}, token) when is_binary(token) do
+    Audit.transact(fn ->
+      lock_global_roles()
+
+      with %Invitation{} = invitation <- invitation_by_token(token, true) || {:error, :invalid},
+           %User{deactivated_at: nil} = user <-
+             Repo.one(
+               from u in User,
+                 where: u.id == ^id and u.email == ^invitation.email,
+                 lock: "FOR UPDATE"
+             ),
+           {:ok, user} <- join_invited_workspace(user, invitation) do
+        {:ok, {user, invitation, session_tokens(user)}}
+      else
+        %User{} -> {:error, :unauthorized}
+        nil -> {:error, :unauthorized}
+        error -> error
+      end
+    end)
+    |> case do
+      {:ok, {user, invitation, tokens}} ->
+        broadcast_acceptance(user, invitation)
+        {:ok, {user, tokens}}
+
+      error ->
+        error
+    end
+  end
+
+  defp account_role(:owner), do: :owner
+  defp account_role(_role), do: :member
+
+  defp join_invited_workspace(user, invitation) do
+    with {:ok, user} <- grant_invited_role(user, invitation),
+         {:ok, user} <-
+           user
+           |> Ecto.Changeset.change(last_workspace_id: invitation.workspace_id)
+           |> Repo.update(),
+         {:ok, invitation} <-
+           invitation
+           |> Ecto.Changeset.change(accepted_at: DateTime.utc_now(:second), user_id: user.id)
+           |> Repo.update() do
+      Audit.log(user, "invitation.accepted", invitation, %{role: invitation.role})
+      {:ok, user}
+    end
+  end
+
+  defp grant_invited_role(user, %Invitation{role: :owner}) do
+    user |> User.role_changeset(:owner) |> Repo.update()
+  end
+
+  defp grant_invited_role(user, invitation) do
+    # A separate invitation must never overwrite an existing member's role.
+    case %Membership{workspace_id: invitation.workspace_id, user_id: user.id}
+         |> Membership.changeset(invitation.role)
+         |> Repo.insert(on_conflict: :nothing, conflict_target: [:user_id, :workspace_id]) do
+      {:ok, _} -> {:ok, user}
+      error -> error
+    end
+  end
+
+  defp broadcast_acceptance(user, invitation) do
+    broadcast_members(invitation.workspace_id, {:member_updated, user.id})
+    broadcast_invitation(invitation)
   end
 
   ## Profile
@@ -445,7 +722,7 @@ defmodule Readout.Accounts do
   @doc "Updates the caller's own profile and preferences."
   def update_profile(%Scope{user: user}, attrs) do
     with {:ok, user} <- user |> User.profile_changeset(attrs) |> Repo.update() do
-      broadcast_members({:member_updated, user})
+      broadcast_user_memberships(user.id)
       {:ok, user}
     end
   end
@@ -566,10 +843,31 @@ defmodule Readout.Accounts do
   ## Session
 
   @doc "Generates a session token."
-  def generate_user_session_token(user) do
-    {token, user_token} = UserToken.build_session_token(user)
+  def generate_user_session_token(user, workspace_id \\ nil) do
+    {token, user_token} = UserToken.build_session_token(user, workspace_id)
     Repo.insert!(user_token)
     token
+  end
+
+  @doc "Selects an available workspace for this session and remembers it for the next sign-in."
+  def switch_workspace(%Scope{user: user} = scope, workspace_id, token) do
+    with :ok <- Policy.authorize(scope, :access_workspace, :workspace),
+         {:ok, selected} <- Workspace.select(scope, workspace_id) do
+      Repo.transact(fn ->
+        query =
+          from t in UserToken,
+            where: t.token == ^token and t.user_id == ^user.id and t.context == "session"
+
+        with {1, _} <- Repo.update_all(query, set: [workspace_id: workspace_id]),
+             {:ok, user} <-
+               user |> Ecto.Changeset.change(last_workspace_id: workspace_id) |> Repo.update() do
+          {:ok, %{selected | user: user}}
+        else
+          {0, _} -> {:error, :unauthorized}
+          error -> error
+        end
+      end)
+    end
   end
 
   @doc """

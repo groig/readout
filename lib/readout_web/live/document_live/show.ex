@@ -628,7 +628,7 @@ defmodule ReadoutWeb.DocumentLive.Show do
   end
 
   def handle_event("edit_link", %{"id" => id}, socket) do
-    case Links.get_link(socket.assigns.document, id) do
+    case Links.get_link(socket.assigns.current_scope, socket.assigns.document, id) do
       nil -> {:noreply, socket}
       link -> {:noreply, open_link(socket, link)}
     end

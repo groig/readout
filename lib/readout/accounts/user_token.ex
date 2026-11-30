@@ -47,7 +47,15 @@ defmodule Readout.Accounts.UserToken do
   def build_session_token(user, workspace_id \\ nil) do
     token = :crypto.strong_rand_bytes(@rand_size)
     dt = user.authenticated_at || DateTime.utc_now(:second)
-    {token, %UserToken{token: token, context: "session", user_id: user.id, authenticated_at: dt, workspace_id: workspace_id}}
+
+    {token,
+     %UserToken{
+       token: token,
+       context: "session",
+       user_id: user.id,
+       authenticated_at: dt,
+       workspace_id: workspace_id
+     }}
   end
 
   @doc """
@@ -64,8 +72,12 @@ defmodule Readout.Accounts.UserToken do
         join: user in assoc(token, :user),
         where: token.inserted_at > ago(@session_validity_in_days, "day"),
         where: is_nil(user.deactivated_at),
-        select: {%{user | authenticated_at: token.authenticated_at,
-                          session_workspace_id: token.workspace_id}, token.inserted_at}
+        select:
+          {%{
+             user
+             | authenticated_at: token.authenticated_at,
+               session_workspace_id: token.workspace_id
+           }, token.inserted_at}
 
     {:ok, query}
   end

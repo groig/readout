@@ -137,7 +137,7 @@ defmodule Readout.Accounts.TeamTest do
                })
 
       assert user.email == inv.email
-      assert user.role == :observer
+      assert scope(user).role == :observer
       assert user.confirmed_at
       assert Repo.get!(Invitation, inv.id).accepted_at
       refute Accounts.get_invitation_by_token(token)
@@ -165,7 +165,7 @@ defmodule Readout.Accounts.TeamTest do
     end
 
     test "lists and filters", %{owner: owner, member: member} do
-      assert length(Accounts.list_members(scope(owner))) == 3
+      assert length(Accounts.list_members(scope(owner))) == 2
       assert [found] = Accounts.list_members(scope(owner), query: "mia")
       assert found.id == member.id
       assert [_] = Accounts.list_members(scope(owner), role: "admin")
@@ -181,10 +181,10 @@ defmodule Readout.Accounts.TeamTest do
       assert {:ok, {updated, [%UserToken{token: ^token}]}} =
                Accounts.change_role(scope(owner), member, :admin)
 
-      assert updated.role == :admin
+      assert updated.workspace_role == :admin
 
       assert %{"from" => "member", "to" => "admin"} =
-               Repo.one!(from e in Audit.Event, where: e.action == "user.role_changed").metadata
+               Repo.one!(from e in Audit.Event, where: e.action == "membership.updated").metadata
     end
 
     test "admins can't promote to owner or touch other admins", %{
@@ -192,7 +192,7 @@ defmodule Readout.Accounts.TeamTest do
       member: member,
       owner: owner
     } do
-      assert {:error, :unauthorized} = Accounts.change_role(scope(admin), member, :owner)
+      assert {:error, :invalid_role} = Accounts.change_role(scope(admin), member, :owner)
       assert {:error, :unauthorized} = Accounts.change_role(scope(admin), owner, :member)
       other_admin = admin_fixture()
       assert {:error, :unauthorized} = Accounts.deactivate_user(scope(admin), other_admin)
@@ -202,16 +202,16 @@ defmodule Readout.Accounts.TeamTest do
       assert {:error, :unauthorized} = Accounts.change_role(scope(owner), owner, :admin)
     end
 
-    test "deactivating ends sessions, blocks sign-in and keeps the user", %{
-      admin: admin,
+    test "owners deactivate globally, ending sessions and keeping the user", %{
+      owner: owner,
       member: member
     } do
       session = Accounts.generate_user_session_token(member)
 
       {:ok, _} =
-        Accounts.create_invitation(scope(admin), %{"email" => "pending@x.com", "role" => "member"})
+        Accounts.create_invitation(scope(owner), %{"email" => "pending@x.com", "role" => "member"})
 
-      assert {:ok, {user, tokens}} = Accounts.deactivate_user(scope(admin), member)
+      assert {:ok, {user, tokens}} = Accounts.deactivate_user(scope(owner), member)
       assert user.deactivated_at
       assert Enum.any?(tokens, &(&1.token == session))
       refute Accounts.get_user_by_session_token(session)
@@ -219,7 +219,7 @@ defmodule Readout.Accounts.TeamTest do
       assert Repo.get(User, member.id)
       assert "user.deactivated" in actions()
 
-      assert {:ok, user} = Accounts.reactivate_user(scope(admin), user)
+      assert {:ok, user} = Accounts.reactivate_user(scope(owner), user)
       assert User.active?(user)
       assert Accounts.get_user_by_email_and_password(member.email, valid_user_password())
     end
@@ -227,7 +227,7 @@ defmodule Readout.Accounts.TeamTest do
     test "transferring ownership swaps roles", %{owner: owner, member: member} do
       assert {:ok, {new_owner, _tokens}} = Accounts.transfer_ownership(scope(owner), member)
       assert new_owner.role == :owner
-      assert Repo.get!(User, owner.id).role == :admin
+      assert scope(Repo.get!(User, owner.id)).role == :admin
       assert "workspace.ownership_transferred" in actions()
     end
 
@@ -244,7 +244,9 @@ defmodule Readout.Accounts.TeamTest do
     test "broadcasts member changes", %{owner: owner, member: member} do
       Accounts.subscribe_members(scope(owner))
       {:ok, _} = Accounts.change_role(scope(owner), member, :observer)
-      assert_receive {:member_updated, %User{role: :observer}}
+      assert_receive {:member_updated, id}
+      assert id == member.id
+      assert Accounts.get_member(scope(owner), id).workspace_role == :observer
     end
   end
 

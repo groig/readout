@@ -19,17 +19,25 @@ defmodule Readout.Notifications do
   alias Readout.Documents.{Document, Version}
   alias Readout.Links.Visit
   alias Readout.Notifications.{DeliverJob, Notification, Subscription}
-  alias Readout.{Policy, Repo}
+  alias Readout.{Documents, Policy, Repo, Workspace}
 
   @page_size 30
 
   ## Following documents
 
   @doc "Whether the scope's user is notified about this document."
-  def subscribed?(%Scope{user: user}, %Document{} = doc) do
-    case Repo.get_by(Subscription, user_id: user.id, document_id: doc.id) do
-      %Subscription{enabled: enabled} -> enabled
-      nil -> default?(user, doc)
+  def subscribed?(%Scope{user: user} = scope, %Document{} = doc) do
+    if Policy.can?(scope, :view_document, doc) do
+      case Repo.get_by(Subscription,
+             user_id: user.id,
+             document_id: doc.id,
+             workspace_id: doc.workspace_id
+           ) do
+        %Subscription{enabled: enabled} -> enabled
+        nil -> default?(user, doc)
+      end
+    else
+      false
     end
   end
 
@@ -39,7 +47,12 @@ defmodule Readout.Notifications do
   def set_subscription(%Scope{user: user} = scope, %Document{} = doc, enabled)
       when is_boolean(enabled) do
     with :ok <- Policy.authorize(scope, :view_document, doc) do
-      %Subscription{user_id: user.id, document_id: doc.id, enabled: enabled}
+      %Subscription{
+        user_id: user.id,
+        document_id: doc.id,
+        workspace_id: doc.workspace_id,
+        enabled: enabled
+      }
       |> Repo.insert(
         on_conflict: {:replace, [:enabled, :updated_at]},
         conflict_target: [:user_id, :document_id]
@@ -52,11 +65,13 @@ defmodule Readout.Notifications do
     doc = Repo.preload(doc, :members)
     overrides = Map.new(Repo.all_by(Subscription, document_id: doc.id), &{&1.user_id, &1.enabled})
 
-    from(u in User, where: is_nil(u.deactivated_at))
+    recipients = [doc.owner_id | Map.keys(overrides)]
+
+    from(u in User, where: is_nil(u.deactivated_at) and u.id in ^recipients)
     |> Repo.all()
     |> Enum.filter(fn user ->
       Map.get(overrides, user.id, default?(user, doc)) and
-        Policy.can?(Scope.for_user(user), :view_document, doc)
+        can_receive?(user, doc)
     end)
   end
 
@@ -80,7 +95,7 @@ defmodule Readout.Notifications do
     doc = Repo.get(Document, version.document_id) |> Repo.preload(:members)
     user = Repo.get(User, version.uploaded_by_id)
 
-    if doc && user && User.active?(user) && Policy.can?(Scope.for_user(user), :view_document, doc) do
+    if doc && user && User.active?(user) && can_receive?(user, doc) do
       kind = if version.status == :ready, do: "version_ready", else: "version_failed"
 
       create(user, doc, nil, kind, %{
@@ -93,63 +108,91 @@ defmodule Readout.Notifications do
     :ok
   end
 
+  defp can_receive?(user, doc) do
+    with {:ok, scope} <- Workspace.select(%Scope{user: user}, doc.workspace_id),
+         do: Policy.can?(scope, :view_document, doc),
+         else: (_ -> false)
+  end
+
   @doc false
   def create(%User{} = user, %Document{} = doc, visit_id, kind, data) do
-    notification =
-      Repo.insert!(%Notification{
-        user_id: user.id,
-        document_id: doc.id,
-        visit_id: visit_id,
-        kind: kind,
-        data: data,
-        inserted_at: DateTime.utc_now()
-      })
+    if can_receive?(user, Repo.preload(doc, :members)) do
+      notification =
+        Repo.insert!(%Notification{
+          workspace_id: doc.workspace_id,
+          user_id: user.id,
+          document_id: doc.id,
+          visit_id: visit_id,
+          kind: kind,
+          data: data,
+          inserted_at: DateTime.utc_now()
+        })
 
-    Phoenix.PubSub.broadcast(Readout.PubSub, topic(user.id), {:notification, notification.id})
-    notification
+      Phoenix.PubSub.broadcast(
+        Readout.PubSub,
+        topic(doc.workspace_id, user.id),
+        {:notification, notification.id}
+      )
+
+      notification
+    end
   end
 
   ## Reading
 
-  def subscribe(%Scope{user: %User{id: id}}),
-    do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(id))
+  def subscribe(%Scope{user: %User{id: id}} = scope) do
+    with :ok <- Policy.authorize(scope, :manage_notifications, :workspace),
+         do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(Scope.workspace_id(scope), id))
+  end
 
-  defp topic(user_id), do: "notifications:" <> user_id
+  defp topic(workspace_id, user_id),
+    do: Workspace.topic(workspace_id, "notifications:" <> user_id)
 
   @doc "The scope's notifications, newest first."
-  def list(%Scope{user: user}, opts \\ []) do
-    from(n in Notification,
-      where: n.user_id == ^user.id,
-      order_by: [desc: n.inserted_at],
-      limit: ^Keyword.get(opts, :limit, @page_size)
-    )
+  def list(%Scope{} = scope, opts \\ []) do
+    scope
+    |> visible()
+    |> order_by(desc: :inserted_at)
+    |> limit(^Keyword.get(opts, :limit, @page_size))
     |> Repo.all()
   end
 
-  def get(%Scope{user: user}, id) do
+  def get(%Scope{} = scope, id) do
     with {:ok, _} <- Ecto.UUID.cast(id),
-         do: Repo.get_by(Notification, id: id, user_id: user.id),
+         do: Repo.one(from n in visible(scope), where: n.id == ^id),
          else: (_ -> nil)
   end
 
-  def unread_count(%Scope{user: user}) do
-    Repo.aggregate(
-      from(n in Notification, where: n.user_id == ^user.id and is_nil(n.read_at)),
-      :count
+  def unread_count(%Scope{} = scope) do
+    Repo.aggregate(from(n in visible(scope), where: is_nil(n.read_at)), :count)
+  end
+
+  def mark_read(%Scope{} = scope, id) do
+    with :ok <- Policy.authorize(scope, :manage_notifications, :workspace),
+         {:ok, _} <- Ecto.UUID.cast(id) do
+      from(n in visible(scope), where: n.id == ^id and is_nil(n.read_at))
+      |> Repo.update_all(set: [read_at: DateTime.utc_now(:second)])
+
+      :ok
+    end
+  end
+
+  def mark_all_read(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :manage_notifications, :workspace) do
+      from(n in visible(scope), where: is_nil(n.read_at))
+      |> Repo.update_all(set: [read_at: DateTime.utc_now(:second)])
+
+      :ok
+    end
+  end
+
+  defp visible(%Scope{user: user} = scope) do
+    documents = from d in Documents.visible_query(scope), select: d.id
+
+    from(n in Notification,
+      where: n.user_id == ^user.id,
+      where: is_nil(n.document_id) or n.document_id in subquery(documents)
     )
-  end
-
-  def mark_read(%Scope{user: user}, id) do
-    from(n in Notification, where: n.id == ^id and n.user_id == ^user.id and is_nil(n.read_at))
-    |> Repo.update_all(set: [read_at: DateTime.utc_now(:second)])
-
-    :ok
-  end
-
-  def mark_all_read(%Scope{user: user}) do
-    from(n in Notification, where: n.user_id == ^user.id and is_nil(n.read_at))
-    |> Repo.update_all(set: [read_at: DateTime.utc_now(:second)])
-
-    :ok
+    |> Workspace.in_scope(scope)
   end
 end

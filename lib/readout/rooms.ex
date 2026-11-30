@@ -14,23 +14,31 @@ defmodule Readout.Rooms do
   alias Readout.Documents.Document
   alias Readout.Links.Link
   alias Readout.Rooms.{Room, RoomDocument}
-  alias Readout.{Audit, Policy, Repo}
+  alias Readout.{Audit, Policy, Repo, Workspace}
 
-  @topic "rooms"
+  def subscribe(%Scope{} = scope) do
+    with :ok <- Policy.authorize(scope, :access_workspace, :workspace),
+         do: Phoenix.PubSub.subscribe(Readout.PubSub, topic(Scope.workspace_id(scope)))
+  end
 
-  def subscribe(%Scope{}), do: Phoenix.PubSub.subscribe(Readout.PubSub, @topic)
+  def topic(workspace_id), do: Workspace.topic(workspace_id, "rooms")
 
-  defp broadcast(%Room{id: id}),
-    do: Phoenix.PubSub.broadcast(Readout.PubSub, @topic, {:room_updated, id})
+  @doc false
+  def notify(%Room{id: id, workspace_id: workspace_id}),
+    do: Phoenix.PubSub.broadcast(Readout.PubSub, topic(workspace_id), {:room_updated, id})
 
   ## Reading
 
   @doc "Rooms the scope can see, most recently updated first."
   def list_rooms(%Scope{user: user} = scope) do
-    query = from(r in Room, where: is_nil(r.deleted_at), order_by: [desc: r.updated_at])
+    query =
+      Room
+      |> where([r], is_nil(r.deleted_at))
+      |> order_by(desc: :updated_at)
+      |> Workspace.in_scope(scope)
 
     query =
-      if Policy.can?(scope, :manage_members, :workspace),
+      if Policy.can?(scope, :view_restricted, :workspace),
         do: query,
         else: where(query, [r], r.visibility == :workspace or r.owner_id == ^user.id)
 
@@ -54,7 +62,11 @@ defmodule Readout.Rooms do
   @doc "A room the scope can see, with its documents in order, or nil."
   def get_room(%Scope{} = scope, id) do
     with {:ok, _} <- Ecto.UUID.cast(id),
-         %Room{} = room <- Repo.one(from r in Room, where: r.id == ^id and is_nil(r.deleted_at)),
+         %Room{} = room <-
+           Room
+           |> where([r], r.id == ^id and is_nil(r.deleted_at))
+           |> Workspace.in_scope(scope)
+           |> Repo.one(),
          true <- Policy.can?(scope, :view_room, room) do
       room |> Repo.preload(:owner) |> List.wrap() |> put_documents() |> hd()
     else
@@ -88,9 +100,12 @@ defmodule Readout.Rooms do
 
   def create_room(%Scope{user: user} = scope, attrs) do
     with :ok <- Policy.authorize(scope, :create_room, :workspace),
-         {:ok, room} <- %Room{owner_id: user.id} |> Room.changeset(attrs) |> Repo.insert() do
+         {:ok, room} <-
+           %Room{owner_id: user.id, workspace_id: Scope.workspace_id(scope)}
+           |> Room.changeset(attrs)
+           |> Repo.insert() do
       Audit.log(scope, "room.created", room)
-      broadcast(room)
+      notify(room)
       {:ok, %{room | documents: []}}
     end
   end
@@ -103,7 +118,7 @@ defmodule Readout.Rooms do
 
     with :ok <- Policy.authorize(scope, action, room),
          {:ok, updated} <- Repo.update(changeset) do
-      broadcast(updated)
+      notify(updated)
       {:ok, %{updated | documents: room.documents}}
     end
   end
@@ -113,7 +128,7 @@ defmodule Readout.Rooms do
          {:ok, room} <-
            room |> Ecto.Changeset.change(deleted_at: DateTime.utc_now(:second)) |> Repo.update() do
       Audit.log(scope, "room.deleted", room)
-      broadcast(room)
+      notify(room)
       {:ok, room}
     end
   end
@@ -127,7 +142,12 @@ defmodule Readout.Rooms do
            from rd in RoomDocument, where: rd.room_id == ^room.id, select: max(rd.position)
          ) || 0) + 1
 
-      %RoomDocument{room_id: room.id, document_id: doc.id, position: position}
+      %RoomDocument{
+        workspace_id: room.workspace_id,
+        room_id: room.id,
+        document_id: doc.id,
+        position: position
+      }
       |> Repo.insert(on_conflict: :nothing, conflict_target: [:room_id, :document_id])
       |> tap(fn _ -> touch(room) end)
     end
@@ -182,17 +202,21 @@ defmodule Readout.Rooms do
       set: [updated_at: DateTime.utc_now(:second)]
     )
 
-    broadcast(room)
+    notify(room)
   end
 
   @doc "Documents the scope may add to a room (those it can share), not yet in it."
   def addable_documents(%Scope{} = scope, %Room{} = room) do
-    in_room = MapSet.new(room.documents, & &1.id)
+    if Policy.can?(scope, :edit_room, room) do
+      in_room = MapSet.new(room.documents, & &1.id)
 
-    scope
-    |> Readout.Documents.list_documents()
-    |> Enum.filter(
-      &(Policy.can?(scope, :edit_document, &1) and not MapSet.member?(in_room, &1.id))
-    )
+      scope
+      |> Readout.Documents.list_documents()
+      |> Enum.filter(
+        &(Policy.can?(scope, :edit_document, &1) and not MapSet.member?(in_room, &1.id))
+      )
+    else
+      []
+    end
   end
 end

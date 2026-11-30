@@ -29,14 +29,14 @@ defmodule ReadoutWeb.SettingsLive.SettingsPagesTest do
 
   describe "workspace" do
     test "owners rename the workspace", %{conn: conn} do
-      %{conn: conn} = register_and_log_in_owner(%{conn: conn})
+      %{conn: conn, user: owner} = register_and_log_in_owner(%{conn: conn})
       {:ok, lv, _html} = live(conn, ~p"/settings/workspace")
 
       lv
-      |> form("#workspace-form", settings: %{"name" => "Crinno"})
+      |> form("#workspace-form", settings: %{"name" => "Updated workspace"})
       |> render_submit()
 
-      assert Readout.Workspace.get_settings().name == "Crinno"
+      assert Scope.for_user(owner).workspace.name == "Updated workspace"
     end
 
     test "owners transfer ownership after confirming", %{conn: conn} do
@@ -51,7 +51,7 @@ defmodule ReadoutWeb.SettingsLive.SettingsPagesTest do
                lv |> element("#confirm-transfer") |> render_click()
 
       assert Readout.Accounts.get_user!(member.id).role == :owner
-      assert Readout.Accounts.get_user!(owner.id).role == :admin
+      assert Scope.for_user(Readout.Accounts.get_user!(owner.id)).role == :admin
     end
 
     test "admins are turned away", %{conn: conn} do

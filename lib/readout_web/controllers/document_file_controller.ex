@@ -2,9 +2,8 @@ defmodule ReadoutWeb.DocumentFileController do
   @moduledoc """
   Files of a document for signed-in team members: page images and downloads.
 
-  Every request checks `:view_document`. Page images are immutable per
-  version, so they are cached privately by the browser; nothing here is
-  cacheable by shared proxies.
+  Every request checks `:view_document`. Browsers recheck access to each
+  image because the signed-in user can switch workspaces.
   """
   use ReadoutWeb, :controller
 
@@ -19,7 +18,7 @@ defmodule ReadoutWeb.DocumentFileController do
          {:path, path} <- Storage.serve(Version.page_key(version, n, w)) do
       conn
       |> put_resp_content_type("image/webp", nil)
-      |> put_resp_header("cache-control", "private, max-age=31536000, immutable")
+      |> put_resp_header("cache-control", "private, no-store")
       |> send_file(200, path)
     else
       _ -> not_found(conn)

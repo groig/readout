@@ -5,7 +5,7 @@ defmodule ReadoutWeb.UserAuth do
   import Plug.Conn
   import Phoenix.Controller
 
-  alias Readout.Accounts
+  alias Readout.{Accounts, Policy}
   alias Readout.Accounts.Scope
 
   # Make the remember me cookie valid for 14 days. This should match
@@ -36,10 +36,15 @@ defmodule ReadoutWeb.UserAuth do
   def log_in_user(conn, user, params \\ %{}) do
     user_return_to = get_session(conn, :user_return_to)
 
+    scope = Scope.for_user(user)
+
     conn
-    |> create_or_extend_session(user, params)
+    |> create_or_extend_session(scope, params)
+    |> assign(:current_scope, scope)
     |> delete_session(:user_return_to)
-    |> redirect(to: user_return_to || signed_in_path(conn))
+    |> redirect(
+      to: if(scope.workspace, do: user_return_to || path_for(scope), else: path_for(scope))
+    )
   end
 
   @doc """
@@ -69,9 +74,12 @@ defmodule ReadoutWeb.UserAuth do
   def fetch_current_scope_for_user(conn, _opts) do
     with {token, conn} <- ensure_user_token(conn),
          {user, token_inserted_at} <- Accounts.get_user_by_session_token(token) do
+      scope = Scope.for_user(user, user.session_workspace_id || get_session(conn, :workspace_id))
+
       conn
-      |> assign(:current_scope, Scope.for_user(user))
-      |> maybe_reissue_user_session_token(user, token_inserted_at)
+      |> assign(:current_scope, scope)
+      |> put_session(:workspace_id, Scope.workspace_id(scope))
+      |> maybe_reissue_user_session_token(scope, token_inserted_at)
     else
       nil -> assign(conn, :current_scope, Scope.for_user(nil))
     end
@@ -92,11 +100,11 @@ defmodule ReadoutWeb.UserAuth do
   end
 
   # Reissue the session token if it is older than the configured reissue age.
-  defp maybe_reissue_user_session_token(conn, user, token_inserted_at) do
+  defp maybe_reissue_user_session_token(conn, scope, token_inserted_at) do
     token_age = DateTime.diff(DateTime.utc_now(:second), token_inserted_at, :day)
 
     if token_age >= @session_reissue_age_in_days do
-      create_or_extend_session(conn, user, %{})
+      create_or_extend_session(conn, scope, %{})
     else
       conn
     end
@@ -110,13 +118,14 @@ defmodule ReadoutWeb.UserAuth do
   # When the session is created, rather than extended, the renew_session
   # function will clear the session to avoid fixation attacks. See the
   # renew_session function to customize this behaviour.
-  defp create_or_extend_session(conn, user, params) do
-    token = Accounts.generate_user_session_token(user)
+  defp create_or_extend_session(conn, %Scope{user: user} = scope, params) do
+    token = Accounts.generate_user_session_token(user, Scope.workspace_id(scope))
     remember_me = get_session(conn, :user_remember_me)
 
     conn
     |> renew_session(user)
     |> put_token_in_session(token)
+    |> put_session(:workspace_id, Scope.workspace_id(scope))
     |> maybe_write_remember_me_cookie(token, params, remember_me)
   end
 
@@ -232,6 +241,25 @@ defmodule ReadoutWeb.UserAuth do
     end
   end
 
+  def on_mount(:require_workspace, _params, _session, socket) do
+    scope = socket.assigns.current_scope
+
+    cond do
+      scope.workspace ->
+        {:cont, socket}
+
+      socket.view == ReadoutWeb.NoWorkspaceLive ->
+        {:cont, socket}
+
+      socket.view in [ReadoutWeb.SettingsLive.System, ReadoutWeb.SettingsLive.Audit] and
+          Policy.can?(scope, :manage_workspaces, :system) ->
+        {:cont, socket}
+
+      true ->
+        {:halt, Phoenix.LiveView.redirect(socket, to: path_for(scope))}
+    end
+  end
+
   def on_mount(:require_sudo_mode, _params, session, socket) do
     socket = mount_current_scope(socket, session)
 
@@ -255,7 +283,7 @@ defmodule ReadoutWeb.UserAuth do
   def on_mount({:can, action}, _params, session, socket) do
     socket = mount_current_scope(socket, session)
 
-    if Readout.Policy.can?(socket.assigns.current_scope, action, :workspace) do
+    if allowed_on_mount?(socket.assigns.current_scope, action) do
       {:cont, socket}
     else
       socket =
@@ -266,6 +294,13 @@ defmodule ReadoutWeb.UserAuth do
       {:halt, socket}
     end
   end
+
+  defp allowed_on_mount?(scope, :view_audit_log) do
+    Policy.can?(scope, :view_all_audit_log, :system) or
+      Policy.can?(scope, :view_audit_log, :workspace)
+  end
+
+  defp allowed_on_mount?(scope, action), do: Policy.can?(scope, action, :workspace)
 
   # "Last active" in the members table: recorded on connected mounts, throttled.
   defp track_activity(socket) do
@@ -285,12 +320,21 @@ defmodule ReadoutWeb.UserAuth do
           Accounts.get_user_by_session_token(user_token)
         end || {nil, nil}
 
-      Scope.for_user(user)
+      preferred = (user && user.session_workspace_id) || session["workspace_id"]
+      Scope.for_user(user, preferred)
     end)
   end
 
   @doc "Returns the path to redirect to after log in."
-  def signed_in_path(_conn_or_socket), do: ~p"/documents"
+  def signed_in_path(%{assigns: assigns}), do: path_for(assigns[:current_scope])
+
+  defp path_for(%Scope{workspace: nil} = scope) do
+    if Policy.can?(scope, :manage_workspaces, :system),
+      do: "/settings/workspace/system",
+      else: ~p"/workspaces/unassigned"
+  end
+
+  defp path_for(_scope), do: ~p"/documents"
 
   @doc """
   Plug for routes that require the user to be authenticated.

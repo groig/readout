@@ -17,11 +17,15 @@ defmodule ReadoutWeb.DocumentFileControllerTest do
     %{doc: doc, version: version}
   end
 
-  test "serves page images privately and immutably", %{conn: conn, doc: doc, version: version} do
+  test "serves page images with access checked on every request", %{
+    conn: conn,
+    doc: doc,
+    version: version
+  } do
     conn = get(conn, ~p"/documents/#{doc.id}/v/#{version.id}/pages/1/480")
     assert response(conn, 200)
     assert get_resp_header(conn, "content-type") == ["image/webp"]
-    assert get_resp_header(conn, "cache-control") == ["private, max-age=31536000, immutable"]
+    assert get_resp_header(conn, "cache-control") == ["private, no-store"]
   end
 
   test "404s on unknown pages, widths and versions", %{conn: conn, doc: doc, version: version} do

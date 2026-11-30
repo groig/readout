@@ -36,7 +36,9 @@ defmodule ReadoutWeb.SettingsLive.Profile do
                     {preview_name(@form, @current_scope.user)}
                   </p>
                   <p class="truncate text-sm text-fg-muted">{@current_scope.user.email}</p>
-                  <.badge class="mt-1.5">{Layouts.role_label(@current_scope.user.role)}</.badge>
+                  <.badge class="mt-1.5">
+                    {Layouts.role_label(Readout.Accounts.Scope.display_role(@current_scope))}
+                  </.badge>
                 </div>
               </div>
               <div class="space-y-5 border-t border-border pt-5">

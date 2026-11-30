@@ -62,9 +62,11 @@ defmodule ReadoutWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [
         {ReadoutWeb.UserAuth, :require_authenticated},
+        {ReadoutWeb.UserAuth, :require_workspace},
         ReadoutWeb.Locale,
         ReadoutWeb.Shell
       ] do
+      live "/workspaces/unassigned", NoWorkspaceLive, :index
       live "/documents", DocumentLive.Index, :index
       live "/documents/:id", DocumentLive.Show, :show
       live "/documents/:id/versions", DocumentLive.Show, :versions

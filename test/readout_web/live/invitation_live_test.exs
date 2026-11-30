@@ -31,7 +31,7 @@ defmodule ReadoutWeb.InvitationLiveTest do
     conn = follow_trigger_action(form, conn)
 
     assert redirected_to(conn) == ~p"/documents"
-    assert Readout.Accounts.get_user_by_email(invitation.email).role == :admin
+    assert Scope.for_user(Readout.Accounts.get_user_by_email(invitation.email)).role == :admin
   end
 
   test "shows an explanation for unusable links", %{conn: conn} do

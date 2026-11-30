@@ -2,19 +2,33 @@ defmodule Readout.PolicyTest do
   @moduledoc "The authorization matrix: every role × every action."
   use ExUnit.Case, async: true
 
-  alias Readout.Accounts.{Scope, User}
+  alias Readout.Accounts.{Invitation, Membership, Scope, User}
+  alias Readout.Workspace.Settings
   alias Readout.Policy
 
   @roles [:owner, :admin, :member, :observer]
 
+  @workspace_id "00000000-0000-4000-8000-000000000002"
+
   defp scope(role, attrs \\ []) do
-    Scope.for_user(struct(%User{id: Ecto.UUID.generate(), role: role}, attrs))
+    %Scope{
+      user: struct(%User{id: Ecto.UUID.generate(), role: account_role(role)}, attrs),
+      role: if(role == :owner, do: :admin, else: role),
+      workspace: %Settings{id: @workspace_id}
+    }
   end
+
+  defp account_role(:owner), do: :owner
+  defp account_role(_), do: :member
 
   defp user(role), do: %User{id: Ecto.UUID.generate(), role: role}
 
   # action => roles allowed
   @workspace_matrix %{
+    access_workspace: @roles,
+    manage_notifications: @roles,
+    view_restricted: [:owner, :admin],
+    create_room: [:owner, :admin, :member],
     view_members: [:owner, :admin, :member, :observer],
     manage_members: [:owner, :admin],
     invite: [:owner, :admin],
@@ -57,7 +71,7 @@ defmodule Readout.PolicyTest do
   # actor role => target roles it may change, deactivate or reactivate
   @manage_matrix %{
     owner: [:owner, :admin, :member, :observer],
-    admin: [:member, :observer],
+    admin: [],
     member: [],
     observer: []
   }
@@ -82,6 +96,45 @@ defmodule Readout.PolicyTest do
     end
   end
 
+  describe "system and membership actions" do
+    for role <- @roles, action <- [:manage_workspaces, :manage_users, :view_all_audit_log] do
+      test "#{role} system authorization for #{action}" do
+        assert Policy.can?(scope(unquote(role)), unquote(action), :system) ==
+                 (unquote(role) == :owner)
+      end
+    end
+
+    for actor_role <- @roles, target_role <- @roles do
+      test "#{actor_role} membership management for #{target_role}" do
+        actor = scope(unquote(actor_role))
+        target = user(unquote(target_role))
+        membership = %Membership{workspace_id: @workspace_id, user_id: target.id, role: :member}
+        allowed = unquote(actor_role) in [:owner, :admin] and unquote(target_role) != :owner
+
+        assert Policy.can?(actor, :manage_membership, {membership, target}) == allowed
+
+        refute Policy.can?(
+                 actor,
+                 :manage_membership,
+                 {%{membership | workspace_id: Ecto.UUID.generate()}, target}
+               )
+      end
+
+      test "#{actor_role} invitation management for #{target_role}" do
+        actor = scope(unquote(actor_role))
+        invitation = %Invitation{workspace_id: @workspace_id, role: unquote(target_role)}
+        allowed = unquote(target_role) in Map.fetch!(@assign_matrix, unquote(actor_role))
+
+        assert Policy.can?(actor, :manage_invitation, invitation) == allowed
+
+        refute Policy.can?(actor, :manage_invitation, %{
+                 invitation
+                 | workspace_id: Ecto.UUID.generate()
+               })
+      end
+    end
+  end
+
   describe "documents" do
     alias Readout.Documents.{Document, Member}
 
@@ -89,6 +142,7 @@ defmodule Readout.PolicyTest do
       %Document{
         id: Ecto.UUID.generate(),
         owner_id: owner_id,
+        workspace_id: @workspace_id,
         visibility: visibility,
         members:
           Enum.map(members, fn {user_id, role} -> %Member{user_id: user_id, role: role} end)
@@ -155,6 +209,7 @@ defmodule Readout.PolicyTest do
       assert_raise ArgumentError, fn ->
         Policy.can?(scope(:member), :view_document, %Document{
           visibility: :restricted,
+          workspace_id: @workspace_id,
           owner_id: "x"
         })
       end

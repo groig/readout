@@ -59,7 +59,9 @@ defmodule Readout.AuditTest do
 
   test "broadcasts new events to subscribers", %{scope: scope} do
     :ok = Audit.subscribe(scope)
-    Audit.log(scope, "workspace.updated")
-    assert_receive {:audit_event, %{action: "workspace.updated"}}
+    event = Audit.log(scope, "workspace.updated")
+    assert_receive {:audit_event, id}
+    assert id == event.id
+    assert Audit.get_event(scope, id).action == "workspace.updated"
   end
 end

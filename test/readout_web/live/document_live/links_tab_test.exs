@@ -43,7 +43,7 @@ defmodule ReadoutWeb.DocumentLive.LinksTabTest do
     |> form("#link-form", link: %{name: "Investors", enabled: "false", expires_on: tomorrow})
     |> render_submit()
 
-    link = Links.get_link(doc, link.id)
+    link = Links.get_link(scope, doc, link.id)
     assert link.name == "Investors"
     refute link.enabled
     assert link.expires_at
@@ -55,7 +55,7 @@ defmodule ReadoutWeb.DocumentLive.LinksTabTest do
     assert has_element?(lv, "#link-sheet")
   end
 
-  test "people who can't edit see links but can't change them", %{conn: conn} do
+  test "people who can't edit see links but can't change them", %{conn: conn, scope: scope} do
     owner = Scope.for_user(user_fixture())
     {doc, link} = shared_fixture(owner)
 
@@ -66,6 +66,6 @@ defmodule ReadoutWeb.DocumentLive.LinksTabTest do
 
     render_hook(lv, "edit_link", %{"id" => link.id})
     render_hook(lv, "save_link", %{"link" => %{"name" => "Hijacked"}})
-    assert Links.get_link(doc, link.id).name == "Client X"
+    assert Links.get_link(scope, doc, link.id).name == "Client X"
   end
 end

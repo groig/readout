@@ -139,11 +139,12 @@ defmodule ReadoutWeb.SettingsLive.Audit do
   end
 
   @impl true
-  def handle_info({:audit_event, event}, socket) do
-    if Enum.all?(Map.values(socket.assigns.filters), &(&1 == "")) do
+  def handle_info({:audit_event, id}, socket) do
+    with true <- Enum.all?(Map.values(socket.assigns.filters), &(&1 == "")),
+         %{} = event <- Audit.get_event(socket.assigns.current_scope, id) do
       {:noreply, stream_insert(socket, :events, event, at: 0)}
     else
-      {:noreply, socket}
+      _ -> {:noreply, socket}
     end
   end
 

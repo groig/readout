@@ -5,7 +5,7 @@ defmodule ReadoutWeb.Shell do
   """
   import Phoenix.LiveView
 
-  alias Readout.Accounts
+  alias Readout.{Accounts, Workspace}
   alias Readout.Accounts.Scope
 
   def on_mount(:default, _params, _session, socket) do
@@ -13,9 +13,10 @@ defmodule ReadoutWeb.Shell do
 
     # Signed-in pages hear about documents (the upload tray and the documents
     # pages update live). See handle_info/2 below.
-    if connected?(socket) and match?(%Scope{user: %{}}, scope) do
+    if connected?(socket) and match?(%Scope{workspace: %{}}, scope) do
       Readout.Documents.subscribe(scope)
       Readout.Notifications.subscribe(scope)
+      Workspace.subscribe(scope.workspace.id)
     end
 
     {:cont,
@@ -50,6 +51,16 @@ defmodule ReadoutWeb.Shell do
   defp handle_info({:notification, id}, socket) do
     Phoenix.LiveView.send_update(ReadoutWeb.NotificationsComponent, id: "notifications", new: id)
     {:halt, socket}
+  end
+
+  defp handle_info(
+         {:workspace_updated, id},
+         %{assigns: %{current_scope: %Scope{workspace: %{id: id}} = scope}} = socket
+       ) do
+    case Workspace.select(scope, id) do
+      {:ok, scope} -> {:halt, Phoenix.Component.assign(socket, :current_scope, scope)}
+      {:error, :unauthorized} -> {:halt, redirect(socket, to: "/documents")}
+    end
   end
 
   defp handle_info(_message, socket), do: {:cont, socket}

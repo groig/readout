@@ -10,7 +10,7 @@ defmodule Readout.Links do
   import Ecto.Query, warn: false
 
   alias Readout.Accounts.Scope
-  alias Readout.{Audit, Documents, Policy, RateLimit, Repo}
+  alias Readout.{Audit, Documents, Policy, RateLimit, Repo, Workspace}
   alias Readout.Documents.Document
   alias Readout.Links.{Link, Verification, Visit}
   alias Readout.Rooms
@@ -30,15 +30,21 @@ defmodule Readout.Links do
         order_by: [desc: l.inserted_at],
         select_merge: %{visit_count: subquery(visits)}
       )
+      |> Workspace.in_scope(scope)
       |> Repo.all()
     else
       []
     end
   end
 
-  def get_link(target, id) do
-    with {:ok, _} <- Ecto.UUID.cast(id) do
-      Link |> where([l], l.id == ^id) |> where(^target_filter(target)) |> Repo.one()
+  def get_link(%Scope{} = scope, target, id) do
+    with {:ok, _} <- Ecto.UUID.cast(id),
+         :ok <- Policy.authorize(scope, view_action(target), target) do
+      Link
+      |> where([l], l.id == ^id)
+      |> where(^target_filter(target))
+      |> Workspace.in_scope(scope)
+      |> Repo.one()
     else
       _ -> nil
     end
@@ -55,10 +61,8 @@ defmodule Readout.Links do
   defp target_title(%Document{title: title}), do: title
   defp target_title(%Room{name: name}), do: name
 
-  defp notify(%Document{id: id}), do: Documents.notify(id)
-
-  defp notify(%Room{} = room),
-    do: Phoenix.PubSub.broadcast(Readout.PubSub, "rooms", {:room_updated, room.id})
+  defp notify(%Document{} = doc), do: Documents.notify(doc)
+  defp notify(%Room{} = room), do: Rooms.notify(room)
 
   def change_link(%Link{} = link, attrs \\ %{}) do
     Link.changeset(link, attrs, mail_enabled: Readout.Mailer.enabled?())
@@ -73,7 +77,12 @@ defmodule Readout.Links do
 
     with :ok <- Policy.authorize(scope, edit_action(target), target),
          {:ok, link} <-
-           %{base | created_by_id: user.id, slug: Link.generate_slug()}
+           %{
+             base
+             | created_by_id: user.id,
+               workspace_id: Scope.workspace_id(scope),
+               slug: Link.generate_slug()
+           }
            |> change_link(attrs)
            |> Repo.insert() do
       Audit.log(scope, "link.created", link, %{document: target_title(target)})
@@ -133,8 +142,10 @@ defmodule Readout.Links do
   def set_enabled(scope, target, link, enabled?) when is_boolean(enabled?),
     do: update_link(scope, target, link, %{"enabled" => enabled?})
 
-  defp same_target(%Document{id: id}, %Link{document_id: id}), do: :ok
-  defp same_target(%Room{id: id}, %Link{room_id: id}), do: :ok
+  defp same_target(%Document{id: id, workspace_id: ws}, %Link{document_id: id, workspace_id: ws}),
+    do: :ok
+
+  defp same_target(%Room{id: id, workspace_id: ws}, %Link{room_id: id, workspace_id: ws}), do: :ok
   defp same_target(_, _), do: {:error, :unauthorized}
 
   ## Public side
@@ -148,11 +159,12 @@ defmodule Readout.Links do
       from(l in Link,
         left_join: d in assoc(l, :document),
         left_join: r in assoc(l, :room),
-        where: l.slug == ^slug,
+        join: w in assoc(l, :workspace),
+        where: l.slug == ^slug and is_nil(w.archived_at),
         where:
           (not is_nil(d.id) and is_nil(d.deleted_at)) or
             (not is_nil(r.id) and is_nil(r.deleted_at)),
-        preload: [document: {d, [:current_version]}, room: r]
+        preload: [document: {d, [:current_version]}, room: r, workspace: w]
       )
       |> Repo.one()
       |> put_room_documents()
@@ -205,12 +217,15 @@ defmodule Readout.Links do
   documents, `{:room_updated, id}` for its room. Messages carry ids only; the
   viewer re-checks with `check_access/4`.
   """
-  def subscribe_viewer(%Link{room_id: nil, document_id: id}),
-    do: Phoenix.PubSub.subscribe(Readout.PubSub, "documents:#{id}")
+  def subscribe_viewer(%Link{workspace_id: workspace_id} = link) do
+    Workspace.subscribe(workspace_id)
 
-  def subscribe_viewer(%Link{}) do
-    Phoenix.PubSub.subscribe(Readout.PubSub, "rooms")
-    Phoenix.PubSub.subscribe(Readout.PubSub, "documents")
+    if Link.room?(link) do
+      Phoenix.PubSub.subscribe(Readout.PubSub, Rooms.topic(workspace_id))
+      Phoenix.PubSub.subscribe(Readout.PubSub, Documents.topic(workspace_id))
+    else
+      Phoenix.PubSub.subscribe(Readout.PubSub, Documents.topic(workspace_id, link.document_id))
+    end
   end
 
   # A room link shows only documents that are ready.
@@ -327,7 +342,7 @@ defmodule Readout.Links do
       |> ReadoutWeb.Emails.verification_code(locale, %{
         code: code,
         document: Link.title(link),
-        workspace: Readout.Workspace.get_settings().name,
+        workspace: Repo.preload(link, :workspace).workspace.name,
         minutes: Verification.validity_minutes()
       })
       |> Readout.Mailer.deliver_later()

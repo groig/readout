@@ -64,32 +64,42 @@ defmodule ReadoutWeb.SettingsLive.MembersTest do
       |> element("#members-#{member.id}-menu button[phx-click*='observer']")
       |> render_click()
 
-      assert Accounts.get_user!(member.id).role == :observer
+      assert Scope.for_user(Accounts.get_user!(member.id)).role == :observer
       assert_receive %Phoenix.Socket.Broadcast{event: "disconnect", topic: ^topic}
     end
 
-    test "deactivates after confirmation, ending sessions live", %{conn: conn} do
-      member = user_fixture(name: "Mia")
+    test "removes membership and reconnects the person's existing sessions", %{conn: conn} do
+      member = user_fixture(name: "Example member")
+      owner = Scope.for_user(owner_fixture())
+
+      {:ok, other} =
+        Readout.Workspace.create_workspace(owner, %{name: "Another workspace", slug: "another"})
+
+      {:ok, _} = Accounts.put_membership(owner, other.id, member.id, :member)
       token = Accounts.generate_user_session_token(member)
       topic = "users_sessions:#{Base.url_encode64(token)}"
       ReadoutWeb.Endpoint.subscribe(topic)
 
       {:ok, lv, _html} = live(conn, ~p"/settings/members")
-      lv |> element("#members-#{member.id}-menu button", "Deactivate") |> render_click()
-      assert has_element?(lv, "#deactivate-dialog")
 
-      lv |> element("#confirm-deactivate") |> render_click()
+      lv
+      |> element("#members-#{member.id}-menu button", "Remove from workspace")
+      |> render_click()
+
+      assert has_element?(lv, "#remove-member-dialog")
+
+      lv |> element("#confirm-remove-member") |> render_click()
 
       assert_receive %Phoenix.Socket.Broadcast{event: "disconnect", topic: ^topic}
-      refute Readout.Accounts.User.active?(Accounts.get_user!(member.id))
-      refute Accounts.get_user_by_session_token(token)
+      refute has_element?(lv, "#members-#{member.id}")
+      assert Accounts.get_user_by_session_token(token)
+      assert Scope.for_user(member).workspace.id == other.id
     end
 
-    test "has no actions on owners", %{conn: conn} do
+    test "does not display system owners in the workspace roster", %{conn: conn} do
       owner = owner_fixture()
       {:ok, lv, _html} = live(conn, ~p"/settings/members")
-      assert has_element?(lv, "#members-#{owner.id}")
-      refute has_element?(lv, "#members-#{owner.id}-menu")
+      refute has_element?(lv, "#members-#{owner.id}")
     end
 
     test "rejects forged events the UI hides", %{conn: conn} do
@@ -99,7 +109,7 @@ defmodule ReadoutWeb.SettingsLive.MembersTest do
       render_hook(lv, "change_role", %{"id" => owner.id, "role" => "member"})
       assert Accounts.get_user!(owner.id).role == :owner
 
-      render_hook(lv, "deactivate", %{"id" => owner.id})
+      render_hook(lv, "remove_member", %{"id" => owner.id})
       assert Readout.Accounts.User.active?(Accounts.get_user!(owner.id))
     end
 

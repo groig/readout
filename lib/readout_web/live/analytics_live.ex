@@ -175,7 +175,11 @@ defmodule ReadoutWeb.AnalyticsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Analytics.subscribe(socket.assigns.current_scope)
-      Phoenix.PubSub.subscribe(Readout.PubSub, Presence.workspace_topic())
+
+      Phoenix.PubSub.subscribe(
+        Readout.PubSub,
+        Presence.workspace_topic(socket.assigns.current_scope.workspace.id)
+      )
     end
 
     {:ok,
@@ -214,7 +218,7 @@ defmodule ReadoutWeb.AnalyticsLive do
     ids = socket.assigns.overview.document_ids
 
     readers =
-      Presence.all_readers()
+      Presence.all_readers(socket.assigns.current_scope)
       |> Enum.filter(&MapSet.member?(ids, &1.document_id))
       |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
 
@@ -224,7 +228,11 @@ defmodule ReadoutWeb.AnalyticsLive do
   @impl true
   def handle_info({:analytics, event, %{visit_id: id}}, socket) do
     socket =
-      case Analytics.feed_visit(socket.assigns.overview.document_ids, id) do
+      case Analytics.feed_visit(
+             socket.assigns.current_scope,
+             socket.assigns.overview.document_ids,
+             id
+           ) do
         nil -> socket
         visit when event == :visit_started -> stream_insert(socket, :activity, visit, at: 0)
         visit -> stream_insert(socket, :activity, visit)

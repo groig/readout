@@ -18,6 +18,7 @@ defmodule ReadoutWeb.TrackingTest do
   end
 
   test "pages reported by the viewer become page views; closing ends the visit", %{
+    scope: scope,
     doc: doc,
     link: link
   } do
@@ -27,7 +28,7 @@ defmodule ReadoutWeb.TrackingTest do
     render_hook(viewer, "page", %{"page" => 2})
     render_hook(viewer, "page", %{"page" => 99})
 
-    assert [%{page: 2}] = Presence.readers(doc.id)
+    assert [%{page: 2}] = Presence.readers(scope, doc.id)
 
     send(viewer.pid, :tick)
     _ = render(viewer)

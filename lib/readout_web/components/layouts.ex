@@ -238,7 +238,7 @@ defmodule ReadoutWeb.Layouts do
     assigns =
       assign(assigns,
         user: assigns.current_scope.user,
-        workspace: Readout.Workspace.get_settings()
+        workspace: assigns.current_scope.workspace || %Readout.Workspace.Settings{}
       )
 
     ~H"""
@@ -366,7 +366,9 @@ defmodule ReadoutWeb.Layouts do
           <.avatar name={User.display_name(@user)} color={@user.avatar_color} size="sm" />
           <span class="min-w-0 sidebar-collapsed:md:hidden">
             <span class="block truncate text-sm font-medium text-fg">{User.display_name(@user)}</span>
-            <span class="block truncate text-2xs text-fg-subtle">{role_label(@user.role)}</span>
+            <span class="block truncate text-2xs text-fg-subtle">{role_label(
+              Scope.display_role(@current_scope)
+            )}</span>
           </span>
         </.link>
         <.live_component
@@ -473,6 +475,7 @@ defmodule ReadoutWeb.Layouts do
   def role_label(:admin), do: gettext("Admin")
   def role_label(:member), do: gettext("Member")
   def role_label(:observer), do: gettext("Observer")
+  def role_label(nil), do: nil
 
   @doc "One line describing what a role can do."
   def role_description(:owner),

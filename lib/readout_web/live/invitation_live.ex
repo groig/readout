@@ -93,7 +93,7 @@ defmodule ReadoutWeb.InvitationLive do
       |> assign(:page_title, gettext("Join"))
       |> assign(:token, token)
       |> assign(:invitation, invitation)
-      |> assign(:workspace, Readout.Workspace.get_settings())
+      |> assign(:workspace, invitation && invitation.workspace)
       |> assign(:trigger_submit, false)
 
     socket =

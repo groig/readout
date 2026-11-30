@@ -103,11 +103,11 @@ defmodule ReadoutWeb.SettingsLive.Workspace do
   @impl true
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
-    settings = Workspace.get_settings()
+    settings = scope.workspace
 
     candidates =
       scope
-      |> Accounts.list_members(status: "active")
+      |> Accounts.list_users(status: "active")
       |> Enum.reject(&(&1.id == scope.user.id))
 
     {:ok,
@@ -134,6 +134,7 @@ defmodule ReadoutWeb.SettingsLive.Workspace do
         {:noreply,
          socket
          |> assign(:settings, settings)
+         |> assign(:current_scope, %{socket.assigns.current_scope | workspace: settings})
          |> assign(:form, to_form(Workspace.change_settings(settings)))
          |> put_flash(:info, gettext("Workspace saved."))}
 
@@ -157,9 +158,8 @@ defmodule ReadoutWeb.SettingsLive.Workspace do
   end
 
   def handle_event("transfer", _params, socket) do
-    target = Accounts.get_user!(socket.assigns.transfer_to.id)
-
-    case Accounts.transfer_ownership(socket.assigns.current_scope, target) do
+    case socket.assigns.transfer_to &&
+           Accounts.transfer_ownership(socket.assigns.current_scope, socket.assigns.transfer_to) do
       {:ok, {new_owner, tokens}} ->
         UserAuth.disconnect_sessions(tokens)
 
@@ -171,7 +171,7 @@ defmodule ReadoutWeb.SettingsLive.Workspace do
          )
          |> push_navigate(to: ~p"/settings/members")}
 
-      {:error, _} ->
+      _ ->
         {:noreply,
          socket
          |> assign(:transfer_to, nil)
