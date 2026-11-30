@@ -569,6 +569,27 @@
     animation: var(--animate-shimmer);
   }
 
+  .ui-dropdown {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    min-width: min(12rem, calc(100% - 16px));
+    max-width: calc(100% - 16px);
+    max-height: min(var(--dropdown-available-height, 100%), var(--dropdown-max-height, 100%));
+    overflow: auto;
+    overscroll-behavior: contain;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  @starting-style {
+    .ui-dropdown:popover-open {
+      opacity: 0;
+    }
+  }
+
   /* Tooltips: pure CSS, shown on hover (after a beat) and keyboard focus. */
   .ui-tooltip {
     position: absolute;
@@ -594,7 +615,7 @@
   }
 
   /* Hide tooltips while a dropdown in the same wrapper is open. */
-  .ui-has-tooltip:has([data-open]) > .ui-tooltip {
+  .ui-has-tooltip:has([popovertarget][aria-expanded="true"]) > .ui-tooltip {
     display: none;
   }
 }

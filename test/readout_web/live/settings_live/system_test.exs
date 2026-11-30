@@ -28,6 +28,7 @@ defmodule ReadoutWeb.SettingsLive.SystemTest do
     row = "#workspaces-#{workspace.id}"
     assert has_element?(view, row)
     assert has_element?(view, "#switch-workspace-#{workspace.id}")
+    assert has_element?(view, "#{row}-actions-menu[role=menu][popover=auto]")
 
     view |> element("#{row}-actions-menu button", "Rename") |> render_click()
 

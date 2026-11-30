@@ -270,7 +270,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
         <.section
           id="overlays"
           title="Overlays"
-          lead="Native <dialog> for dialogs and sheets (focus trap, Esc, top layer). Dropdowns close on click-away and Esc. The keyboard-enabled dropdown moves focus with the arrow keys, Home and End. Tooltips are pure CSS. The help panel and the walkthrough (ReadoutWeb.Tour: a full-screen modal dialog with a spotlight and a card placed by its hook) live in the shell."
+          lead="Native dialogs trap focus. Dropdowns use the top layer, open upward when needed, and close on click-away or Escape. The keyboard-enabled dropdown moves focus with the arrow keys, Home and End. Tooltips are pure CSS. The help panel and walkthrough live in the shell."
         >
           <div class="flex flex-wrap items-center gap-2">
             <.button phx-click={open_dialog("demo-dialog")}>Open dialog</.button>
@@ -411,7 +411,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
         <.section
           id="data"
           title="Data"
-          lead="Tables (lists or streams), description lists and relative times."
+          lead="Tables support lists and streams. Open the last row’s action menu to see it float below the card when there is space."
         >
           <.table id="demo-table" rows={@rows}>
             <:col :let={row} label="Viewer">
@@ -426,8 +426,18 @@ defmodule ReadoutWeb.Dev.DesignLive do
             <:col :let={row} label="When">
               <.relative_time at={row.at} scope={@current_scope} class="text-fg-muted" />
             </:col>
-            <:action>
-              <.icon_button icon="hero-ellipsis-horizontal-mini" label="Actions" tooltip={false} />
+            <:action :let={row}>
+              <.dropdown id={"demo-table-actions-#{row.id}"} keyboard>
+                <:trigger>
+                  <.icon_button
+                    icon="hero-ellipsis-horizontal-mini"
+                    label={"Actions for #{row.name}"}
+                    tooltip={false}
+                  />
+                </:trigger>
+                <:item icon="hero-eye-mini">View details</:item>
+                <:item icon="hero-pencil-square-mini">Rename</:item>
+              </.dropdown>
             </:action>
           </.table>
           <.card>
@@ -574,6 +584,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
      ])
      |> assign(:rows, [
        %{
+         id: 1,
          name: "Ana García",
          color: "teal",
          link: "Client X",
@@ -582,6 +593,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
          at: DateTime.add(now, -120)
        },
        %{
+         id: 2,
          name: "ben@fund.vc",
          color: "violet",
          link: "Investors",
@@ -590,6 +602,7 @@ defmodule ReadoutWeb.Dev.DesignLive do
          at: DateTime.add(now, -7200)
        },
        %{
+         id: 3,
          name: "Carla Ruiz",
          color: "orange",
          link: "Board",

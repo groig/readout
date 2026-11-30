@@ -155,7 +155,8 @@ defmodule ReadoutWeb.OverlayComponents do
   ## Dropdown menu
 
   @doc """
-  A dropdown menu. Items are buttons (pass `phx-click`), or links when given
+  A dropdown menu rendered as a native popover. The trigger slot takes a
+  button. Items are buttons (pass `phx-click`), or links when given
   `navigate`, `patch` or `href`. Closes on click away and Esc.
 
       <.dropdown id="row-1-menu">
@@ -183,27 +184,21 @@ defmodule ReadoutWeb.OverlayComponents do
     ~H"""
     <div
       id={@id}
-      phx-hook={if(@keyboard, do: "ReadoutWeb.OverlayComponents.DropdownKeys")}
-      class={["relative inline-flex", @class]}
-      phx-click-away={close_dropdown(@id)}
-      phx-window-keydown={close_dropdown(@id)}
-      phx-key="Escape"
+      phx-hook=".Dropdown"
+      data-align={@align}
+      data-keyboard={@keyboard}
+      class={["inline-flex", @class]}
     >
-      <div
-        phx-click={toggle_dropdown(@id)}
-        aria-haspopup="menu"
-        aria-controls={"#{@id}-menu"}
-        data-dropdown-trigger
-        class="inline-flex min-w-0"
-      >
+      <div data-dropdown-trigger class="inline-flex min-w-0">
         {render_slot(@trigger)}
       </div>
       <div
         id={"#{@id}-menu"}
         role="menu"
+        popover="auto"
+        phx-mounted={JS.ignore_attributes(["style"])}
         class={[
-          "absolute top-full z-50 mt-1 hidden min-w-48 origin-top rounded-lg border border-border bg-raised p-1 shadow-lg",
-          if(@align == "end", do: "right-0 origin-top-right", else: "left-0 origin-top-left"),
+          "ui-dropdown rounded-lg border border-border bg-raised p-1 text-left shadow-lg",
           @menu_class
         ]}
       >
@@ -246,47 +241,100 @@ defmodule ReadoutWeb.OverlayComponents do
         <% end %>
       </div>
     </div>
-    <script :type={ColocatedHook} name=".DropdownKeys">
+    <script :type={ColocatedHook} name=".Dropdown">
       export default {
         mounted() {
-          this.trigger = this.el.querySelector("[data-dropdown-trigger] :is(button, a)")
-          this.menu = this.el.querySelector("[role=menu]")
+          this.menu = this.el.querySelector("[popover]")
+          this.events = new AbortController()
+          const options = {signal: this.events.signal}
+          this.menu.addEventListener("toggle", () => this.onToggle(), options)
+          this.el.addEventListener("keydown", event => this.move(event), options)
+          this.el.addEventListener("readout:dropdown-focus", () => this.focus("first"), options)
+          this.el.addEventListener("readout:dropdown-close", () => this.close(), options)
+          this.syncTrigger()
+        },
+        updated() {
+          this.syncTrigger()
+          this.position()
+        },
+        destroyed() {
+          this.events.abort()
+          this.stopPositioning()
+        },
+        syncTrigger() {
+          this.trigger = this.el.querySelector("[data-dropdown-trigger] button")
+          this.trigger.setAttribute("popovertarget", this.menu.id)
           this.trigger.setAttribute("aria-haspopup", "menu")
           this.trigger.setAttribute("aria-controls", this.menu.id)
-          this.syncExpanded()
-          this.observer = new MutationObserver(() => this.syncExpanded())
-          this.observer.observe(this.el, {attributes: true, attributeFilter: ["data-open"]})
-          this.el.addEventListener("keydown", this.onKey = event => this.move(event))
-          this.el.addEventListener("readout:dropdown-focus", this.onFocus = () => this.focus("first"))
+          this.trigger.setAttribute("aria-expanded", this.isOpen().toString())
         },
-        updated() { this.syncExpanded() },
-        destroyed() {
-          this.observer.disconnect()
-          this.el.removeEventListener("keydown", this.onKey)
-          this.el.removeEventListener("readout:dropdown-focus", this.onFocus)
+        isOpen() { return this.menu.matches(":popover-open") },
+        close() {
+          if (this.isOpen()) this.menu.hidePopover()
         },
-        syncExpanded() { this.trigger.setAttribute("aria-expanded", this.isOpen().toString()) },
-        isOpen() { return this.el.hasAttribute("data-open") },
-        items() { return Array.from(this.menu.querySelectorAll("[role=menuitem]")) },
-        focus(edge) {
-          const focusItem = () => {
-            if (!this.isOpen()) return
-            const items = this.items()
-            items[edge === "first" ? 0 : items.length - 1]?.focus()
-          }
+        onToggle() {
+          this.syncTrigger()
+          this.stopPositioning()
+          if (!this.isOpen()) return
 
-          if (this.menu.getClientRects().length && this.isOpen()) {
-            focusItem()
-          } else {
-            this.menu.addEventListener("phx:show-end", focusItem, {once: true})
-            if (!this.isOpen()) this.trigger.click()
-          }
+          this.position()
+          this.positionEvents = new AbortController()
+          const options = {signal: this.positionEvents.signal}
+          const position = () => this.position()
+          window.addEventListener("resize", position, options)
+          window.addEventListener("scroll", event => {
+            if (event.target !== this.menu) position()
+          }, {...options, capture: true})
+          window.addEventListener("transitionend", event => {
+            if (event.target.contains(this.trigger)) position()
+          }, options)
+          this.resize = new ResizeObserver(position)
+          this.resize.observe(this.trigger)
+          this.resize.observe(this.menu)
         },
-        move(event) {
-          if (event.key === "Escape" && this.isOpen()) {
-            this.trigger.focus()
+        stopPositioning() {
+          this.positionEvents?.abort()
+          this.resize?.disconnect()
+        },
+        position() {
+          if (!this.isOpen()) return
+
+          const {left, right, top, bottom} = this.trigger.getBoundingClientRect()
+          const {clientWidth, clientHeight} = document.documentElement
+          if (bottom <= 0 || top >= clientHeight) {
+            this.close()
             return
           }
+
+          const gap = 4
+          const gutter = 8
+          const {menu} = this
+          const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight
+          const above = top - gap - gutter
+          const below = clientHeight - bottom - gap - gutter
+          const flip = height > below && above > below
+          menu.style.setProperty("--dropdown-available-height", `${Math.max(0, flip ? above : below)}px`)
+
+          const bounds = menu.getBoundingClientRect()
+          const width = bounds.width
+          const x = this.el.dataset.align === "end" ? right - width : left
+          const y = flip ? top - gap - bounds.height : bottom + gap
+          menu.style.left = `${Math.max(gutter, Math.min(x, clientWidth - width - gutter))}px`
+          menu.style.top = `${Math.max(gutter, y)}px`
+        },
+        items() { return Array.from(this.menu.querySelectorAll("[role=menuitem]")) },
+        focus(edge) {
+          if (!this.isOpen()) {
+            this.trigger.focus({preventScroll: true})
+            this.trigger.click()
+            if (!this.isOpen()) return
+            this.position()
+          }
+          const items = this.items()
+          items[edge === "first" ? 0 : items.length - 1]?.focus()
+        },
+        move(event) {
+          if (!this.el.hasAttribute("data-keyboard")) return
           if (event.target === this.trigger && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) {
             event.preventDefault()
             this.focus(event.key === "ArrowUp" ? "last" : "first")
@@ -322,7 +370,7 @@ defmodule ReadoutWeb.OverlayComponents do
 
     click =
       case click do
-        %JS{} = js -> close_dropdown(js, id)
+        %JS{} = js -> close_dropdown(id) |> JS.concat(js)
         event when is_binary(event) -> close_dropdown(id) |> JS.push(event, value: values(attrs))
         nil -> close_dropdown(id)
       end
@@ -350,34 +398,7 @@ defmodule ReadoutWeb.OverlayComponents do
     ]
   end
 
-  @doc false
-  def toggle_dropdown(js \\ %JS{}, id) do
-    js
-    |> JS.toggle(
-      to: "##{id}-menu",
-      time: 160,
-      in:
-        {"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-out)",
-         "opacity-0 scale-[0.97] -translate-y-0.5", "opacity-100 scale-100 translate-y-0"},
-      out:
-        {"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-in)",
-         "opacity-100 scale-100", "opacity-0 scale-[0.97]"}
-    )
-    |> JS.toggle_attribute({"data-open", ""}, to: "##{id}")
-  end
-
-  @doc false
-  def close_dropdown(js \\ %JS{}, id) do
-    js
-    |> JS.hide(
-      to: "##{id}-menu",
-      time: 120,
-      transition:
-        {"transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-in)",
-         "opacity-100 scale-100", "opacity-0 scale-[0.97]"}
-    )
-    |> JS.remove_attribute("data-open", to: "##{id}")
-  end
+  defp close_dropdown(id), do: JS.dispatch("readout:dropdown-close", to: "##{id}")
 
   ## Tooltip
 

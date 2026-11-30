@@ -308,7 +308,7 @@ defmodule ReadoutWeb.Layouts do
           id="workspace-menu"
           align="start"
           class="w-full"
-          menu_class="w-60 max-h-[min(65dvh,25rem)] overflow-y-auto"
+          menu_class="w-60 [--dropdown-max-height:min(65dvh,25rem)]"
           keyboard
         >
           <:trigger>
