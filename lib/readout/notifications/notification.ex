@@ -10,6 +10,7 @@ defmodule Readout.Notifications.Notification do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "notifications" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :kind, :string
     field :data, :map, default: %{}
     field :read_at, :utc_datetime

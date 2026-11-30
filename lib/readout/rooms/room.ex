@@ -13,6 +13,7 @@ defmodule Readout.Rooms.Room do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "rooms" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :name, :string
     field :description, :string, default: ""
     field :visibility, Ecto.Enum, values: [:workspace, :restricted], default: :workspace

@@ -16,6 +16,7 @@ defmodule Readout.Links.Link do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "links" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :name, :string
     field :slug, :string
     field :enabled, :boolean, default: true

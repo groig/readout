@@ -5,6 +5,7 @@ defmodule Readout.Notifications.Subscription do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "document_subscriptions" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :enabled, :boolean
     belongs_to :user, Readout.Accounts.User
     belongs_to :document, Readout.Documents.Document

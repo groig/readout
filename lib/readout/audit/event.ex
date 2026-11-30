@@ -10,6 +10,7 @@ defmodule Readout.Audit.Event do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "audit_events" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :action, :string
     field :actor_name, :string
     field :subject_type, :string

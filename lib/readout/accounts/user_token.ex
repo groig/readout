@@ -20,6 +20,7 @@ defmodule Readout.Accounts.UserToken do
     field :sent_to, :string
     field :authenticated_at, :utc_datetime
     belongs_to :user, Readout.Accounts.User
+    belongs_to :workspace, Readout.Workspace.Settings
 
     timestamps(type: :utc_datetime, updated_at: false)
   end
@@ -43,10 +44,10 @@ defmodule Readout.Accounts.UserToken do
   and devices in the UI and allow users to explicitly expire any
   session they deem invalid.
   """
-  def build_session_token(user) do
+  def build_session_token(user, workspace_id \\ nil) do
     token = :crypto.strong_rand_bytes(@rand_size)
     dt = user.authenticated_at || DateTime.utc_now(:second)
-    {token, %UserToken{token: token, context: "session", user_id: user.id, authenticated_at: dt}}
+    {token, %UserToken{token: token, context: "session", user_id: user.id, authenticated_at: dt, workspace_id: workspace_id}}
   end
 
   @doc """
@@ -63,7 +64,8 @@ defmodule Readout.Accounts.UserToken do
         join: user in assoc(token, :user),
         where: token.inserted_at > ago(@session_validity_in_days, "day"),
         where: is_nil(user.deactivated_at),
-        select: {%{user | authenticated_at: token.authenticated_at}, token.inserted_at}
+        select: {%{user | authenticated_at: token.authenticated_at,
+                          session_workspace_id: token.workspace_id}, token.inserted_at}
 
     {:ok, query}
   end

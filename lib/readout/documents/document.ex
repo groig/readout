@@ -19,6 +19,7 @@ defmodule Readout.Documents.Document do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "documents" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :title, :string
     field :visibility, Ecto.Enum, values: @visibilities, default: :workspace
     field :deleted_at, :utc_datetime

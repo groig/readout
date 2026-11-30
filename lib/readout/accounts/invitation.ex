@@ -16,6 +16,7 @@ defmodule Readout.Accounts.Invitation do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "invitations" do
+    belongs_to :workspace, Readout.Workspace.Settings
     field :email, :string
     field :role, Ecto.Enum, values: User.roles()
     field :token_hash, :binary, redact: true

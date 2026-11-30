@@ -17,7 +17,12 @@ defmodule Readout.Accounts.User do
     field :authenticated_at, :utc_datetime, virtual: true
 
     field :name, :string, default: ""
+    # Only :owner is a system role. Other values are kept for legacy deploys.
     field :role, Ecto.Enum, values: @roles, default: :member
+    belongs_to :last_workspace, Readout.Workspace.Settings
+    has_many :memberships, Readout.Accounts.Membership
+    field :workspace_role, Ecto.Enum, values: [:admin, :member, :observer], virtual: true
+    field :session_workspace_id, :binary_id, virtual: true
     field :avatar_color, :string, default: "slate"
     field :locale, :string, default: "auto"
     field :timezone, :string
